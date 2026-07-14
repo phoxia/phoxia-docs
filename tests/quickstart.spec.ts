@@ -15,11 +15,25 @@ test("documented choices update only supported flags and reset", async ({ page }
   await page.goto("/kit/quickstart");
   await page.getByRole("button", { name: "Codex only" }).click();
   await page.getByRole("button", { name: "Work", exact: true }).first().click();
-  await page.getByRole("button", { name: "No external plugins" }).click();
   await page.getByRole("button", { name: "Português do Brasil" }).click();
-  await expect(page.locator(".command code")).toHaveText("npx phoxia-devkit init --targets codex --profiles work --default-profile work --external-plugins none --locale pt-BR");
+  await expect(page.locator(".step").nth(2).getByRole("button")).toHaveCount(1);
+  await expect(page.locator(".step").nth(2).getByRole("button", { name: "Work" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".command code")).toHaveText("npx phoxia-devkit init --targets codex --profiles work --default-profile work --locale pt-BR");
+  await expect(page.locator("main")).not.toContainText("external plugins");
   await page.getByRole("button", { name: "Reset plan" }).click();
   await expect(page.locator(".command code")).toHaveText("npx phoxia-devkit init");
+});
+
+test("clipboard failure selects the command without claiming it was copied", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("blocked")) } }));
+  await page.goto("/kit/quickstart");
+  const copy = page.getByRole("button", { name: "Copy command" });
+  expect((await copy.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await copy.click();
+  await expect(copy).toHaveText("Selected");
+  await expect(copy).not.toHaveText("Copied");
+  await expect(page.getByRole("status")).toContainText("Command selected");
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("npx phoxia-devkit init");
 });
 
 test("copy confirmation and live status reset together", async ({ page }) => {
