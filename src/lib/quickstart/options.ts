@@ -1,34 +1,24 @@
 export type Target = "all" | "claude" | "codex";
-export type Profile = "all" | "personal" | "work" | "phoxia" | "specialist";
-export type DefaultProfile = Exclude<Profile, "all">;
+export type Profile = "personal" | "work" | "phoxia" | "specialist";
+export type Mode = "add" | "update" | "replace";
 
 export interface QuickStartOptions {
   targets?: Target;
-  profiles?: Profile;
-  defaultProfile?: DefaultProfile;
-  startupHints?: boolean;
-  locale?: "en" | "pt-BR";
+  profile?: Profile;
+  mode?: Mode;
+  vendorSkills?: boolean;
+  dryRun?: boolean;
 }
 
-const choices = {
-  targets: ["all", "claude", "codex"],
-  profiles: ["all", "personal", "work", "phoxia", "specialist"],
-  defaultProfile: ["personal", "work", "phoxia", "specialist"],
-  locale: ["en", "pt-BR"]
-} as const;
-
-export function buildCommand(options: QuickStartOptions): string {
-  for (const [key, allowed] of Object.entries(choices)) {
-    const value = options[key as keyof QuickStartOptions];
-    if (value !== undefined && !allowed.includes(value as never)) throw new Error(`invalid ${key}`);
-  }
-  if (options.startupHints !== undefined && typeof options.startupHints !== "boolean") throw new Error("invalid startupHints");
-  if (options.defaultProfile && options.profiles && options.profiles !== "all" && options.defaultProfile !== options.profiles) throw new Error("invalid defaultProfile");
-  const args = ["npx phoxia-devkit init"];
+export function buildCommand(options: QuickStartOptions = {}): string {
+  if (options.targets && !["all", "claude", "codex"].includes(options.targets)) throw new Error("invalid targets");
+  if (options.profile && !["personal", "work", "phoxia", "specialist"].includes(options.profile)) throw new Error("invalid profile");
+  if (options.mode && !["add", "update", "replace"].includes(options.mode)) throw new Error("invalid mode");
+  const args = ["npx @phoxia/devkit init"];
   if (options.targets && options.targets !== "all") args.push(`--targets ${options.targets}`);
-  if (options.profiles && options.profiles !== "all") args.push(`--profiles ${options.profiles}`);
-  if (options.defaultProfile && options.defaultProfile !== "personal") args.push(`--default-profile ${options.defaultProfile}`);
-  if (options.startupHints !== undefined) args.push(options.startupHints ? "--startup-hints" : "--no-startup-hints");
-  if (options.locale && options.locale !== "en") args.push(`--locale ${options.locale}`);
+  if (options.profile && options.profile !== "personal") args.push(`--profile ${options.profile}`);
+  if (options.mode && options.mode !== "add") args.push(`--mode ${options.mode}`);
+  if (options.vendorSkills) args.push("--vendor-skills");
+  if (options.dryRun) args.push("--dry-run");
   return args.join(" ");
 }
