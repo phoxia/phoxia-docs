@@ -64,8 +64,33 @@ test("theme is painted in the head before hydration", async ({ page }) => {
 
 test("header derives the active locale from the route", async ({ page }) => {
   await page.goto("/pt-BR");
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(page.getByLabel("Language")).toContainText("PT-BR");
   await page.getByLabel("Language").click();
   await expect(page.getByRole("link", { name: /Português do Brasil/ })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: /English English/ })).not.toHaveAttribute("aria-current", "page");
+});
+
+test("English routes declare en-US", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+});
+
+test("blocked storage does not stop theme hydration or listeners", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => { throw new DOMException("blocked", "SecurityError"); };
+    Storage.prototype.setItem = () => { throw new DOMException("blocked", "SecurityError"); };
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  await page.getByLabel("Theme").click();
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByLabel("Language").click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("link", { name: /English English/ })).toHaveCount(0);
 });

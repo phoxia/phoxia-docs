@@ -18,7 +18,7 @@
 
   function applyTheme(value: Theme) {
     theme = value;
-    localStorage.setItem("phoxia-docs-theme", value);
+    try { localStorage.setItem("phoxia-docs-theme", value); } catch {}
     const dark = value === "dark" || (value === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     themeOpen = false;
@@ -30,7 +30,8 @@
 
   onMount(() => {
     media = matchMedia("(prefers-color-scheme: dark)");
-    const stored = localStorage.getItem("phoxia-docs-theme");
+    let stored: string | null = null;
+    try { stored = localStorage.getItem("phoxia-docs-theme"); } catch {}
     applyTheme(themes.includes(stored as Theme) ? stored as Theme : "system");
     const closeMenus = (event: MouseEvent | KeyboardEvent) => {
       if (event instanceof KeyboardEvent ? event.key === "Escape" : !(event.target as Element).closest(".menu")) {
