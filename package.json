@@ -1,0 +1,29 @@
+{
+  "name": "@phoxia/docs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --test src/**/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@phoxia/lux": "file:../phoxia-assets/packages/lux"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.61.1",
+    "@sveltejs/adapter-static": "~3.0.0",
+    "@sveltejs/kit": "~2.69.2",
+    "@sveltejs/vite-plugin-svelte": "~5.1.0",
+    "@types/node": "~22.20.0",
+    "svelte": "~5.56.4",
+    "svelte-check": "~4.2.0",
+    "typescript": "~5.8.3",
+    "vite": "~6.4.3"
+  },
+  "overrides": {
+    "cookie": "0.7.2"
+  }
+}
