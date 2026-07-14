@@ -15,6 +15,8 @@
   const themes: Theme[] = ["system", "light", "dark"];
   let media: MediaQueryList;
   let locale = $derived(page.url.pathname.startsWith("/pt-BR") ? "pt-BR" : "en");
+  let englishPath = $derived(page.url.pathname.replace(/^\/pt-BR(?=\/|$)/, "") || "/");
+  let portuguesePath = $derived(`/pt-BR${englishPath === "/" ? "" : englishPath}`);
 
   function applyTheme(value: Theme) {
     theme = value;
@@ -60,7 +62,7 @@
     <nav aria-label="Utility navigation">
       <div class="menu">
         <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">{locale === "pt-BR" ? "PT-BR" : "EN"}</span><ChevronDown size={12} /></button>
-        {#if languageOpen}<div class="popover language"><a class:selected={locale === "en"} aria-current={locale === "en" ? "page" : undefined} href="/">English <small>English</small></a><a class:selected={locale === "pt-BR"} aria-current={locale === "pt-BR" ? "page" : undefined} href="/pt-BR">Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
+        {#if languageOpen}<div class="popover language"><a class:selected={locale === "en"} aria-current={locale === "en" ? "page" : undefined} href={englishPath}>English <small>English</small></a><a class:selected={locale === "pt-BR"} aria-current={locale === "pt-BR" ? "page" : undefined} href={portuguesePath}>Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
       </div>
       <div class="menu">
         <button aria-label="Theme" aria-expanded={themeOpen} onclick={() => { themeOpen = !themeOpen; languageOpen = false; }}>

@@ -22,12 +22,12 @@
   </section>
 
   <section class="directory">
-    <div class="section-title"><h2>Products</h2><span>0 documented</span></div>
+    <div class="section-title"><h2>Products</h2><span>1 documented</span></div>
     <div class="products">
       {#each products as product}
-        {#if product[3]}<a class="product planned" href={product[3]}>
-          <div class="product-title"><strong>{product[0]}</strong><span>Coming soon</span></div>
-          <p>{product[1]}</p><div class="metadata"><code>{product[2]}</code><span>Documentation pending</span></div><b>Coming soon</b>
+        {#if product[3]}<a class="product" href={product[3]}>
+          <div class="product-title"><strong>{product[0]}</strong><span>Available</span></div>
+          <p>{product[1]}</p><div class="metadata"><code>{product[2]}</code><span>15 articles</span></div><b>View documentation →</b>
         </a>{:else}<article class="product planned">
           <div class="product-title"><strong>{product[0]}</strong><span>Coming soon</span></div>
           <p>{product[1]}</p><div class="metadata"><code>{product[2]}</code><span>Documentation pending</span></div><b>Coming soon</b>

@@ -7,9 +7,9 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Phoxia Kit/ })).toHaveAttribute("href", "/kit");
   await expect(page.locator(".product")).toHaveCount(5);
   await expect(page.locator(".product .metadata")).toHaveCount(5);
-  await expect(page.getByText("0 documented", { exact: true })).toBeVisible();
-  await expect(page.getByText("Available", { exact: true })).toHaveCount(0);
-  await expect(page.locator(".product").getByText("Coming soon", { exact: true })).toHaveCount(10);
+  await expect(page.getByText("1 documented", { exact: true })).toBeVisible();
+  await expect(page.getByText("Available", { exact: true })).toHaveCount(1);
+  await expect(page.locator(".product").getByText("Coming soon", { exact: true })).toHaveCount(8);
   await expect(page.getByLabel("Product version")).toHaveCount(0);
   await expect(page.getByText("Search coming soon", { exact: true })).toBeVisible();
   await expect(page.locator("kbd")).toHaveCount(0);

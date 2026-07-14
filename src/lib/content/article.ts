@@ -1,0 +1,47 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { articles, type ArticleMeta } from "./catalog.ts";
+
+export interface Heading { id: string; label: string; level: number }
+export interface LoadedArticle { article: ArticleMeta; fallback: boolean; html: string; headings: Heading[] }
+
+const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const inline = (value: string) => escape(value)
+  .replace(/`([^`]+)`/g, "<code>$1</code>")
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noreferrer">$1</a>');
+const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export function renderMarkdown(markdown: string): { html: string; headings: Heading[] } {
+  const headings: Heading[] = [];
+  const lines = markdown.replaceAll("\r\n", "\n").split("\n");
+  const out: string[] = [];
+  let paragraph: string[] = [], list: "ul" | "ol" | null = null;
+  const flush = () => { if (paragraph.length) out.push(`<p>${inline(paragraph.join(" "))}</p>`); paragraph = []; if (list) out.push(`</${list}>`); list = null; };
+
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    if (line.startsWith("```")) {
+      flush(); const language = line.slice(3).trim(); const code: string[] = [];
+      while (++index < lines.length && !lines[index].startsWith("```")) code.push(lines[index]);
+      const raw = code.join("\n");
+      out.push(`<div class="code-block"><button type="button" class="copy-code" data-code="${escape(raw)}" aria-label="Copy code">Copy</button><pre><code${language ? ` class="language-${escape(language)}"` : ""}>${escape(raw)}</code></pre></div>`);
+      continue;
+    }
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    if (heading) { flush(); const level = heading[1].length; const label = heading[2]; const id = slugify(label); headings.push({ id, label, level }); out.push(`<h${level} id="${id}">${inline(label)}</h${level}>`); continue; }
+    const item = /^(\s*)([-*]|\d+\.)\s+(.+)$/.exec(line);
+    if (item) { if (paragraph.length) flush(); const next = item[2] === "-" || item[2] === "*" ? "ul" : "ol"; if (list !== next) { if (list) out.push(`</${list}>`); list = next; out.push(`<${list}>`); } out.push(`<li>${inline(item[3])}</li>`); continue; }
+    if (!line.trim()) flush(); else paragraph.push(line.trim());
+  }
+  flush();
+  return { html: out.join("\n"), headings };
+}
+
+export function loadArticle(slug: string, locale: string): LoadedArticle | undefined {
+  const exact = articles.find((item) => item.slug === slug && item.locale === locale);
+  const article = exact ?? articles.find((item) => item.slug === slug && item.locale === "en");
+  if (!article) return;
+  const rendered = renderMarkdown(readFileSync(resolve(article.source), "utf8"));
+  return { article, fallback: locale !== "en" && !exact, ...rendered };
+}
