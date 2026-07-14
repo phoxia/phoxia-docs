@@ -22,3 +22,27 @@ test("Portuguese article route declares and explains English fallback", async ({
   await expect(page.getByRole("status")).toContainText("Exibindo a versão em inglês");
   await expect(page.getByRole("heading", { level: 1, name: "Installation" })).toBeVisible();
 });
+
+test("Portuguese Kit index is deployable and keeps localized article links", async ({ page }) => {
+  const response = await page.goto("/pt-BR/kit");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle("Phoxia • Kit");
+  await expect(page.getByRole("link", { name: "Installation", exact: true }).first()).toHaveAttribute("href", "/pt-BR/kit/installation");
+});
+
+test("table of contents remains available in a collapsible control", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "desktop", "desktop uses the sticky table of contents");
+  await page.goto("/kit/installation");
+  const toc = page.locator("details").filter({ hasText: "On this page" });
+  await expect(toc).toBeVisible();
+  await toc.locator("summary").click();
+  await expect(toc.getByRole("link", { name: "Examples" })).toBeVisible();
+});
+
+test("clipboard failure selects code and announces a manual action", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("denied")) } }));
+  await page.goto("/kit/installation");
+  await page.getByRole("button", { name: "Copy code" }).first().click();
+  await expect(page.getByRole("status")).toContainText("Press Ctrl+C or Command+C");
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString().includes("~/.claude"))).toBe(true);
+});

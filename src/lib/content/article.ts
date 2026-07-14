@@ -14,6 +14,7 @@ const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-
 
 export function renderMarkdown(markdown: string): { html: string; headings: Heading[] } {
   const headings: Heading[] = [];
+  const headingIds = new Map<string, number>();
   const lines = markdown.replaceAll("\r\n", "\n").split("\n");
   const out: string[] = [];
   let paragraph: string[] = [], list: "ul" | "ol" | null = null;
@@ -28,8 +29,17 @@ export function renderMarkdown(markdown: string): { html: string; headings: Head
       out.push(`<div class="code-block"><button type="button" class="copy-code" data-code="${escape(raw)}" aria-label="Copy code">Copy</button><pre><code${language ? ` class="language-${escape(language)}"` : ""}>${escape(raw)}</code></pre></div>`);
       continue;
     }
+    if (line.includes("|") && /^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*$/.test(lines[index + 1] ?? "")) {
+      flush();
+      const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
+      const header = cells(line); index++;
+      const rows: string[][] = [];
+      while (index + 1 < lines.length && lines[index + 1].includes("|")) rows.push(cells(lines[++index]));
+      out.push(`<table><thead><tr>${header.map((cell) => `<th scope="col">${inline(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${header.map((_, cell) => `<td>${inline(row[cell] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+      continue;
+    }
     const heading = /^(#{1,3})\s+(.+)$/.exec(line);
-    if (heading) { flush(); const level = heading[1].length; const label = heading[2]; const id = slugify(label); headings.push({ id, label, level }); out.push(`<h${level} id="${id}">${inline(label)}</h${level}>`); continue; }
+    if (heading) { flush(); const level = heading[1].length; const label = heading[2]; const base = slugify(label) || "section"; const count = (headingIds.get(base) ?? 0) + 1; headingIds.set(base, count); const id = count === 1 ? base : `${base}-${count}`; headings.push({ id, label, level }); out.push(`<h${level} id="${id}">${inline(label)}</h${level}>`); continue; }
     const item = /^(\s*)([-*]|\d+\.)\s+(.+)$/.exec(line);
     if (item) { if (paragraph.length) flush(); const next = item[2] === "-" || item[2] === "*" ? "ul" : "ol"; if (list !== next) { if (list) out.push(`</${list}>`); list = next; out.push(`<${list}>`); } out.push(`<li>${inline(item[3])}</li>`); continue; }
     if (!line.trim()) flush(); else paragraph.push(line.trim());
