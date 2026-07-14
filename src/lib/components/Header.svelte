@@ -1,0 +1,70 @@
+<script lang="ts">
+  import luxHappy from "@phoxia/lux/assets/lux/lux-happy.svg?url";
+  import ChevronDown from "lucide-svelte/icons/chevron-down";
+  import Github from "lucide-svelte/icons/github";
+  import Monitor from "lucide-svelte/icons/monitor";
+  import Moon from "lucide-svelte/icons/moon";
+  import Sun from "lucide-svelte/icons/sun";
+  import { onMount } from "svelte";
+
+  type Theme = "system" | "light" | "dark";
+  let languageOpen = false;
+  let themeOpen = false;
+  let theme: Theme = "system";
+
+  function applyTheme(value: Theme) {
+    theme = value;
+    localStorage.setItem("phoxia-docs-theme", value);
+    const dark = value === "dark" || (value === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    themeOpen = false;
+  }
+
+  onMount(() => applyTheme((localStorage.getItem("phoxia-docs-theme") as Theme | null) ?? "system"));
+</script>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Phoxia Docs, home">
+      <img src={luxHappy} alt="Lux" width="26" height="26" />
+      <strong>Phoxia Docs</strong><span class="domain">docs.phoxia.org</span>
+    </a>
+    <nav aria-label="Utility navigation">
+      <div class="menu">
+        <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">EN</span><ChevronDown size={12} /></button>
+        {#if languageOpen}<div class="popover language"><a class="selected" href="/">English <small>English</small></a><a href="/pt-BR">Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
+      </div>
+      <div class="menu">
+        <button aria-label="Theme" aria-expanded={themeOpen} onclick={() => { themeOpen = !themeOpen; languageOpen = false; }}>
+          {#if theme === "light"}<Sun size={15} />{:else if theme === "dark"}<Moon size={15} />{:else}<Monitor size={15} />{/if}<ChevronDown size={12} />
+        </button>
+        {#if themeOpen}<div class="popover themes"><button onclick={() => applyTheme("system")}><Monitor size={15} />System</button><button onclick={() => applyTheme("light")}><Sun size={15} />Light</button><button onclick={() => applyTheme("dark")}><Moon size={15} />Dark</button></div>{/if}
+      </div>
+      <a class="github" href="https://github.com/phoxia" rel="noreferrer"><Github size={15} />GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  header { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--border); }
+  .bar { padding: 12px clamp(20px,4vw,44px); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand, nav, button, .github { display: flex; align-items: center; }
+  .brand { gap: 10px; color: var(--text); text-decoration: none; font-size: 15px; letter-spacing: -.01em; }
+  .domain { font: 11px "JetBrains Mono", monospace; color: var(--muted); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; }
+  nav { gap: 8px; }
+  .menu { position: relative; }
+  button, .github { gap: 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; padding: 6px 9px; border-radius: 9px; cursor: pointer; text-decoration: none; }
+  .github { color: var(--text); font-size: 13px; padding-inline: 11px; }
+  button:hover, .github:hover { color: var(--text); border-color: var(--border-strong); }
+  .accent { color: var(--amber); font: 12px "JetBrains Mono", monospace; }
+  .popover { position: absolute; right: 0; top: calc(100% + 8px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; z-index: 60; }
+  .popover a, .popover button { width: 100%; border: 0; color: var(--text); padding: 8px 10px; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+  .popover a { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
+  .popover small { color: var(--muted); font-size: 11px; }
+  .popover .selected { background: var(--surface2); font-weight: 600; }
+  .language { width: 220px; }
+  .themes { width: 150px; }
+  .themes button { justify-content: flex-start; }
+  @media (max-width: 600px) { .domain, .github { display: none; } .bar { padding-inline: 20px; } }
+</style>

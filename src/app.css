@@ -1,0 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  font-family: "Geist", "Inter", system-ui, sans-serif;
+  color-scheme: dark;
+  --bg: #050508;
+  --surface: #0d0d14;
+  --surface2: #13131e;
+  --border: rgba(240, 238, 230, 0.09);
+  --border-strong: rgba(240, 238, 230, 0.16);
+  --text: #f0eee6;
+  --muted: #8a8780;
+  --amber: #f59e0b;
+  --violet: #8b5cf6;
+  --shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f0eee6;
+  --surface: #fff;
+  --surface2: #f6f4ec;
+  --border: rgba(5, 5, 8, 0.1);
+  --border-strong: rgba(5, 5, 8, 0.18);
+  --text: #13131e;
+  --muted: #6b6862;
+  --amber: #b45309;
+  --violet: #6d28d9;
+  --shadow: 0 22px 50px -30px rgba(20, 15, 5, 0.28);
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; line-height: 1.55; }
+a, button { font: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+
+.skip-link { position: fixed; top: -100px; left: 1rem; z-index: 100; padding: .5rem .8rem; background: var(--amber); color: var(--bg); border-radius: 8px; font-weight: 600; }
+.skip-link:focus { top: .75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
+}
