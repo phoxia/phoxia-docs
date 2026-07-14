@@ -5,14 +5,16 @@
   import Monitor from "lucide-svelte/icons/monitor";
   import Moon from "lucide-svelte/icons/moon";
   import Sun from "lucide-svelte/icons/sun";
+  import { page } from "$app/state";
   import { onMount } from "svelte";
 
   type Theme = "system" | "light" | "dark";
-  let languageOpen = false;
-  let themeOpen = false;
-  let theme: Theme = "system";
+  let languageOpen = $state(false);
+  let themeOpen = $state(false);
+  let theme = $state<Theme>("system");
   const themes: Theme[] = ["system", "light", "dark"];
   let media: MediaQueryList;
+  let locale = $derived(page.url.pathname.startsWith("/pt-BR") ? "pt-BR" : "en");
 
   function applyTheme(value: Theme) {
     theme = value;
@@ -56,8 +58,8 @@
     </a>
     <nav aria-label="Utility navigation">
       <div class="menu">
-        <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">EN</span><ChevronDown size={12} /></button>
-        {#if languageOpen}<div class="popover language"><a class="selected" aria-current="page" href="/">English <small>English</small></a><a href="/pt-BR">Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
+        <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">{locale === "pt-BR" ? "PT-BR" : "EN"}</span><ChevronDown size={12} /></button>
+        {#if languageOpen}<div class="popover language"><a class:selected={locale === "en"} aria-current={locale === "en" ? "page" : undefined} href="/">English <small>English</small></a><a class:selected={locale === "pt-BR"} aria-current={locale === "pt-BR" ? "page" : undefined} href="/pt-BR">Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
       </div>
       <div class="menu">
         <button aria-label="Theme" aria-expanded={themeOpen} onclick={() => { themeOpen = !themeOpen; languageOpen = false; }}>

@@ -5,12 +5,22 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page).toHaveTitle("Phoxia • Docs");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Documentation");
   await expect(page.getByRole("link", { name: /Phoxia Kit/ })).toHaveAttribute("href", "/kit");
+  await expect(page.locator(".product")).toHaveCount(5);
+  await expect(page.locator(".product .metadata")).toHaveCount(5);
+  await expect(page.getByText("0 documented", { exact: true })).toBeVisible();
+  await expect(page.getByText("Available", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".product").getByText("Coming soon", { exact: true })).toHaveCount(10);
   await expect(page.getByLabel("Product version")).toHaveCount(0);
   await expect(page.getByText("Search coming soon", { exact: true })).toBeVisible();
   await expect(page.locator("kbd")).toHaveCount(0);
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await expect(page.getByText(/RFC \d+/)).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Shared documentation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
+  await expect(page.locator(".shared .disabled")).toHaveCount(9);
+  await expect(page.locator(".shared .disabled").getByText("Coming soon", { exact: true })).toHaveCount(9);
+  await expect(page.locator(".activity .activity-item")).toHaveCount(4);
 });
 
 test("placeholder routes are deployable", async ({ page }) => {
@@ -42,4 +52,20 @@ test("theme validates storage and follows system changes", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => localStorage.getItem("phoxia-docs-theme"))).toBe("system");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("theme is painted in the head before hydration", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("phoxia-docs-theme", "light"));
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.route("**/_app/immutable/entry/start.*.js", route => route.abort());
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("header derives the active locale from the route", async ({ page }) => {
+  await page.goto("/pt-BR");
+  await expect(page.getByLabel("Language")).toContainText("PT-BR");
+  await page.getByLabel("Language").click();
+  await expect(page.getByRole("link", { name: /Português do Brasil/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /English English/ })).not.toHaveAttribute("aria-current", "page");
 });
