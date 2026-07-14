@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { phoxiaManifest } from "@phoxia/lux";
+  import appleTouchIcon from "@phoxia/lux/assets/favicon/apple-touch-icon.png?url";
+  import favicon from "@phoxia/lux/assets/favicon/favicon.svg?url";
+  import manifest from "@phoxia/lux/manifest.webmanifest?url";
   import "../app.css";
-  import Footer from "$lib/components/Footer.svelte";
   import Header from "$lib/components/Header.svelte";
   let { children } = $props();
 </script>
 
 <svelte:head>
-  <link rel="icon" href={phoxiaManifest.favicon.href} />
-  <link rel="manifest" href={phoxiaManifest.manifest.href} />
-  <link rel="apple-touch-icon" href={phoxiaManifest.appleTouchIcon.href} />
-  <meta name="theme-color" content={phoxiaManifest.themeColor} />
+  <link rel="icon" href={favicon} />
+  <link rel="manifest" href={manifest} />
+  <link rel="apple-touch-icon" href={appleTouchIcon} />
+  <meta name="theme-color" content="#080914" />
 </svelte:head>
 
 <Header />
 {@render children()}
-<Footer />

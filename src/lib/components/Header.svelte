@@ -11,6 +11,8 @@
   let languageOpen = false;
   let themeOpen = false;
   let theme: Theme = "system";
+  const themes: Theme[] = ["system", "light", "dark"];
+  let media: MediaQueryList;
 
   function applyTheme(value: Theme) {
     theme = value;
@@ -20,7 +22,29 @@
     themeOpen = false;
   }
 
-  onMount(() => applyTheme((localStorage.getItem("phoxia-docs-theme") as Theme | null) ?? "system"));
+  function applySystemTheme() {
+    if (theme === "system") document.documentElement.dataset.theme = media.matches ? "dark" : "light";
+  }
+
+  onMount(() => {
+    media = matchMedia("(prefers-color-scheme: dark)");
+    const stored = localStorage.getItem("phoxia-docs-theme");
+    applyTheme(themes.includes(stored as Theme) ? stored as Theme : "system");
+    const closeMenus = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !(event.target as Element).closest(".menu")) {
+        languageOpen = false;
+        themeOpen = false;
+      }
+    };
+    media.addEventListener("change", applySystemTheme);
+    document.addEventListener("click", closeMenus);
+    document.addEventListener("keydown", closeMenus);
+    return () => {
+      media.removeEventListener("change", applySystemTheme);
+      document.removeEventListener("click", closeMenus);
+      document.removeEventListener("keydown", closeMenus);
+    };
+  });
 </script>
 
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -33,13 +57,13 @@
     <nav aria-label="Utility navigation">
       <div class="menu">
         <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">EN</span><ChevronDown size={12} /></button>
-        {#if languageOpen}<div class="popover language"><a class="selected" href="/">English <small>English</small></a><a href="/pt-BR">Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
+        {#if languageOpen}<div class="popover language"><a class="selected" aria-current="page" href="/">English <small>English</small></a><a href="/pt-BR">Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
       </div>
       <div class="menu">
         <button aria-label="Theme" aria-expanded={themeOpen} onclick={() => { themeOpen = !themeOpen; languageOpen = false; }}>
           {#if theme === "light"}<Sun size={15} />{:else if theme === "dark"}<Moon size={15} />{:else}<Monitor size={15} />{/if}<ChevronDown size={12} />
         </button>
-        {#if themeOpen}<div class="popover themes"><button onclick={() => applyTheme("system")}><Monitor size={15} />System</button><button onclick={() => applyTheme("light")}><Sun size={15} />Light</button><button onclick={() => applyTheme("dark")}><Moon size={15} />Dark</button></div>{/if}
+        {#if themeOpen}<div class="popover themes"><button aria-pressed={theme === "system"} onclick={() => applyTheme("system")}><Monitor size={15} />System</button><button aria-pressed={theme === "light"} onclick={() => applyTheme("light")}><Sun size={15} />Light</button><button aria-pressed={theme === "dark"} onclick={() => applyTheme("dark")}><Moon size={15} />Dark</button></div>{/if}
       </div>
       <a class="github" href="https://github.com/phoxia" rel="noreferrer"><Github size={15} />GitHub</a>
     </nav>
