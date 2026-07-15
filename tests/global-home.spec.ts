@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+test("serves typography without remote font requests", async ({ page }) => {
+  const remoteFonts: string[] = [];
+  page.on("request", (request) => {
+    if (/fonts\.googleapis|fonts\.gstatic/.test(request.url())) remoteFonts.push(request.url());
+  });
+  await page.goto("/");
+  expect(remoteFonts).toEqual([]);
+  await expect(page.locator("body")).toHaveCSS("font-family", /Geist/);
+});
+
 test("global Docs has products but no global version", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Phoxia • Docs");

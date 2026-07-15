@@ -1,4 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import "@fontsource-variable/geist";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
 
 :root {
   font-family: "Geist", "Inter", system-ui, sans-serif;
@@ -12,6 +16,10 @@
   --muted: #8a8780;
   --amber: #f59e0b;
   --violet: #8b5cf6;
+  --success: #28c840;
+  --danger: #ff5f57;
+  --info: #3b82f6;
+  --sidebar-width: 258px;
   --shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
 }
 
@@ -26,6 +34,9 @@
   --muted: #6b6862;
   --amber: #b45309;
   --violet: #6d28d9;
+  --success: #16803a;
+  --danger: #c2413a;
+  --info: #2563eb;
   --shadow: 0 22px 50px -30px rgba(20, 15, 5, 0.28);
 }
 
