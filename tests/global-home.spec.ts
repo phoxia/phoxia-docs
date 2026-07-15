@@ -203,6 +203,22 @@ test("shared guides are localized public routes", async ({ page }) => {
   await expect(page.getByRole("link", { name: /private vulnerability reporting/i })).toHaveAttribute("href", /security\/advisories/);
 });
 
+test("every Shared Documentation destination returns to localized Docs", async ({ page }) => {
+  for (const [path, href, name] of [
+    ["/getting-started", "/", "Back to Docs"],
+    ["/rfcs", "/", "Back to Docs"],
+    ["/contributing", "/", "Back to Docs"],
+    ["/support", "/", "Back to Docs"],
+    ["/pt-BR/getting-started", "/pt-BR", "Voltar para a documentação"],
+    ["/pt-BR/rfcs", "/pt-BR", "Voltar para a documentação"],
+    ["/pt-BR/contributing", "/pt-BR", "Voltar para a documentação"],
+    ["/pt-BR/support", "/pt-BR", "Voltar para a documentação"]
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name })).toHaveAttribute("href", href);
+  }
+});
+
 test("getting started uses labeled product choices and decorative Lucide icons", async ({ page }) => {
   await page.goto("/getting-started");
   await expect(page.locator(".choices svg")).toHaveCount(2);

@@ -39,6 +39,7 @@
 
 <svelte:head><title>Phoxia • {kind === "contributing" ? (pt ? "Como contribuir" : "Contributing") : (pt ? "Suporte" : "Support")}</title><meta name="description" content={copy.lead} /></svelte:head>
 <main id="main-content">
+  <a class="back" href={pt ? "/pt-BR" : "/"}>← {pt ? "Voltar para a documentação" : "Back to Docs"}</a>
   <p class="eyebrow">{kind === "contributing" ? "Community" : "Help"}</p>
   <h1>{copy.title}</h1><p class="lead">{copy.lead}</p>
   <div class="sections">{#each copy.sections as section}<section><h2>{section[0]}</h2><p>{section[1]}</p></section>{/each}</div>
@@ -46,5 +47,5 @@
 </main>
 
 <style>
-  main{max-width:900px;margin:auto;padding:clamp(48px,8vw,90px) 24px 90px}.eyebrow{color:var(--amber);font:11px "JetBrains Mono",monospace}h1{font-size:clamp(38px,6vw,60px);line-height:1.03;letter-spacing:-.03em;margin:14px 0}.lead{max-width:720px;color:var(--muted);font-size:17px;margin-bottom:38px}.sections{display:grid;gap:12px}section{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px}h2{margin:0 0 8px;font-size:16px}section p{margin:0;color:var(--muted);font-size:14px}.action{display:inline-flex;align-items:center;min-height:44px;margin-top:24px;color:var(--amber);font-weight:600;text-decoration:none}.action:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+  main{max-width:900px;margin:auto;padding:clamp(48px,8vw,90px) 24px 90px}.back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:13px}.eyebrow{margin-top:24px;color:var(--amber);font:11px "JetBrains Mono",monospace}h1{font-size:clamp(38px,6vw,60px);line-height:1.03;letter-spacing:-.03em;margin:14px 0}.lead{max-width:720px;color:var(--muted);font-size:17px;margin-bottom:38px}.sections{display:grid;gap:12px}section{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px}h2{margin:0 0 8px;font-size:16px}section p{margin:0;color:var(--muted);font-size:14px}.action{display:inline-flex;align-items:center;min-height:44px;margin-top:24px;color:var(--amber);font-weight:600;text-decoration:none}.action:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 </style>

@@ -25,3 +25,11 @@ test("search exposes a truthful no-results state", async ({ page }) => {
   await expect(dialog.getByText("No results", { exact: true })).toBeVisible();
   await expect(dialog.locator("[role=option]")).toHaveCount(0);
 });
+
+test("RFC index keeps only its local search and status controls", async ({ page }) => {
+  await page.goto("/rfcs");
+  await expect(page.getByRole("searchbox", { name: "Filter RFCs" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Status" })).toBeVisible();
+  await expect(page.locator("main [data-search-open]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Search all documentation" })).toHaveCount(0);
+});
