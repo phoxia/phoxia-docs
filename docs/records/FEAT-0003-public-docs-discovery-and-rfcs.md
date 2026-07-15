@@ -49,3 +49,11 @@ Latest Kit Skills, Workflow and Governance guidance now explains applicability, 
 Quick Start exposes a same-origin return path with a versioned Kit-home fallback. Product availability badges and shared cards retain centered, responsive geometry. Lucide icons identify navigation actions while Lux remains reserved for expressive product artwork.
 
 The amended implementation was verified on 2026-07-15 with 35 passing unit tests, zero Svelte diagnostics, a successful static build, validation of 506 generated public artifacts and 151 passing Playwright scenarios with 5 intentional viewport skips. Guided review captures cover 1440 × 900, 768 × 1024, 390 × 844 and 320 × 720 without changing approved baselines.
+
+## Activity filtering amendment
+
+The complete localized Activity index combines released product versions and approved public RFC catalog entries. Native local search and type filters cover All, Releases and RFCs without persistence, analytics or URL state. RFC catalog validation remains server-side; routes pass only serialized public entries to the local filter. The ecosystem home remains a four-release summary.
+
+Shared Documentation destinations expose a localized route back to Docs. The RFC index retains only its local text and status filters; global documentation search remains available from the centered header.
+
+The amendment was verified on 2026-07-15 with 35 passing unit tests, zero Svelte diagnostics, a successful static build, validation of 506 generated public artifacts and 163 passing Playwright scenarios with 5 intentional viewport skips.

@@ -9,6 +9,7 @@
 - Added complete command, skill, profile, workflow, Visual Fidelity and plugin integration references for Kit 1.0.2.
 - Added localized ecosystem onboarding, interactive Quick Start, responsive documentation navigation and a localized 404 page.
 - Improved Kit 1.0.2 Skills, Project lifecycle, Visual Fidelity and Governance guides with guided choices and links to exact references.
+- Added local release and RFC filters to Activity and consistent return navigation across Shared Documentation pages.
 
 ## 0.1.0
 

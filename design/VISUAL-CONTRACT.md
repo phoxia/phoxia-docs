@@ -33,6 +33,10 @@ The downloaded files are inert design evidence and are not shipped as executable
 - Product availability badges center their labels in a fixed-height status area across responsive card sizes.
 - Quick Start exposes a visible return action. A same-origin Docs link remembers its source for one visit; direct access falls back to the selected version's Kit home.
 - Latest Kit Skills and Project lifecycle guides begin with choice tables. Governance guides begin with applicability, output, authority and completion criteria. Their links resolve to exact Skills, Workflow and Visual Fidelity Reference sections; archived manifests retain their original revisions.
+- The complete Activity index places local text search beside a native All, Releases or RFCs type selector. Controls stack at 700 px and below.
+- Activity type is a right-aligned textual badge, never a color-only signal. Filtered empty states remain visible and localized.
+- Every Shared Documentation index exposes a 44 px localized return path to Docs. RFC articles retain their separate return to the RFC index.
+- The RFC index uses only its local text and status filters. Global documentation search remains in the centered header.
 
 ## Public RFC and search boundary
 
@@ -126,3 +130,22 @@ The following production captures remain outside the repository in `/tmp/phoxia-
 | `quick-start-direct-768x1024.png` | 768 × 1024 | `13b2f50ad501bbc2d353971bd673bc3c00362e00cc3f29a9435fd36bb00abdfc` |
 | `quick-start-direct-390x844.png` | 390 × 844 | `dad14594fe9a8cc8e84892290072a094ef2a217f25cb2cfdc22687ca43c85506` |
 | `quick-start-direct-320x720.png` | 320 × 720 | `8164bb3dab6505e9e86d3a9c88e23118c4d695379cf6af4aa599807b2bbc8654` |
+
+## Pending Activity and shared-navigation review captures
+
+The following inspected production captures remain outside the repository in `/tmp/phoxia-docs-activity-review-2026-07-15/`. They are review evidence, not approved baselines.
+
+| Capture | Viewport | SHA-256 |
+| --- | --- | --- |
+| `activity-1440x900.png` | 1440 × 900 | `67947a9c65672a55300990536c33ace5d58e31b587f4c0a44806dfc7c3326a8e` |
+| `activity-320x720.png` | 320 × 720 | `be5e38b21acfd0e0b85082b9a3f8628376711974b3c14e8a01b40391ed06e8c5` |
+| `activity-pt-BR-1440x900.png` | 1440 × 900 | `27e65887aab9b450b35197b3d89b206ebfdbc29c77b39f5be73a71b86a62da01` |
+| `activity-pt-BR-320x720.png` | 320 × 720 | `bc31609beff4273bb77016ef3a5412cc0584ee2697de926089b40bfd365f81f9` |
+| `rfcs-1440x900.png` | 1440 × 900 | `fcc77b6af5597cfaca2a39b7106761a6dbff607cdd255bb18a3cb750fb80c4f1` |
+| `rfcs-320x720.png` | 320 × 720 | `13f9308e046f3edee69fe1d2fd78a628d47430967743267059e1d76caf2f3c04` |
+| `getting-started-1440x900.png` | 1440 × 900 | `6c3b84a0bae80e28efd43b5a8b9bd80757936d04a047b622618c7b454f92d0e3` |
+| `getting-started-320x720.png` | 320 × 720 | `eea6f8a269bf6f5333a7430067ce65a536020ac4274149d7716d4d224167430a` |
+| `contributing-1440x900.png` | 1440 × 900 | `a436ac456c107b88435dea5db64059352deb1759838d467b9e5649dc38217398` |
+| `contributing-320x720.png` | 320 × 720 | `c55fd3935bde5d4e650e23d4a71530d667f4cf51e4be0fa50f51bb19d6dd230b` |
+| `support-1440x900.png` | 1440 × 900 | `5a3b9b1ca4700843435a37158f3eee0e5d3f1bad6f948fdf44685d087bdefeda` |
+| `support-320x720.png` | 320 × 720 | `1575c1c2ac84e7dd3eb23bad17840c61ae25d14e71428d40ff5c26e22ec15d77` |
