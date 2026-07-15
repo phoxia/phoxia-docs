@@ -8,6 +8,7 @@
   let input = $state<HTMLInputElement>();
   let opener: HTMLElement | null = null;
   let visible = $state(false);
+  let ready = $state(false);
   let query = $state("");
   let scope = $state<SearchScope>("all");
   let active = $state(-1);
@@ -37,11 +38,12 @@
     const click = (event: MouseEvent) => { const trigger = (event.target as Element).closest<HTMLElement>("[data-search-open]"); if (trigger) { event.preventDefault(); openSearch(trigger); } };
     document.addEventListener("keydown", keydown);
     document.addEventListener("click", click);
+    ready = true;
     return () => { document.removeEventListener("keydown", keydown); document.removeEventListener("click", click); };
   });
 </script>
 
-<dialog bind:this={dialog} aria-label={locale === "pt-BR" ? "Buscar documentação" : "Search documentation"} onclose={() => { visible = false; opener?.focus(); }} onkeydown={handleKeys} onclick={(event) => { if (event.target === dialog) dialog.close(); }}>
+<dialog bind:this={dialog} data-ready={ready} aria-label={locale === "pt-BR" ? "Buscar documentação" : "Search documentation"} onclose={() => { visible = false; opener?.focus(); }} onkeydown={handleKeys} onclick={(event) => { if (event.target === dialog) dialog.close(); }}>
   {#if visible}
   <div class="palette">
     <header><label><span aria-hidden="true">⌕</span><input bind:this={input} bind:value={query} oninput={() => active = -1} type="search" placeholder={locale === "pt-BR" ? "Buscar produtos, guias e RFCs" : "Search products, guides and RFCs"} aria-label={locale === "pt-BR" ? "Buscar documentação" : "Search documentation"} /></label><button type="button" aria-label={locale === "pt-BR" ? "Fechar busca" : "Close search"} onclick={() => dialog.close()}>Esc</button></header>

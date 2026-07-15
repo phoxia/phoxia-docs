@@ -44,6 +44,7 @@ test("global home exposes the search trigger and lists only catalog products as 
 
 test("search opens from keyboard and navigates public results", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator('dialog[aria-label="Search documentation"]')).toHaveAttribute("data-ready", "true");
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog", { name: "Search documentation" });
   await expect(dialog).toBeVisible();

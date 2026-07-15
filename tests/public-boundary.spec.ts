@@ -15,3 +15,13 @@ test("Portuguese public RFC index preserves locale", async ({ page }) => {
   await page.getByRole("button", { name: "Language" }).click();
   await expect(page.getByRole("link", { name: "English" })).toHaveAttribute("href", "/rfcs");
 });
+
+test("search exposes a truthful no-results state", async ({ page }) => {
+  await page.goto("/rfcs");
+  await expect(page.locator('dialog[aria-label="Search documentation"]')).toHaveAttribute("data-ready", "true");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Search documentation" });
+  await dialog.getByRole("searchbox").fill("no-public-result-zzzz");
+  await expect(dialog.getByText("No results", { exact: true })).toBeVisible();
+  await expect(dialog.locator("[role=option]")).toHaveCount(0);
+});

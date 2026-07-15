@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Locale } from "$lib/content/products";
   let { fallback, archived, latestHref, locale = "en" } = $props<{ fallback: boolean; archived: boolean; latestHref: string; locale?: Locale }>();
+  const latestVersion = $derived(latestHref.match(/\/(\d+\.\d+\.\d+)(?:\/|$)/)?.[1] ?? "");
 </script>
 
 {#if fallback}
@@ -10,10 +11,10 @@
   </aside>
 {/if}
 {#if archived}
-  <aside class="document-notice archived">
+  <aside class="document-notice archived" role="status">
     <strong>{locale === "pt-BR" ? "Versão arquivada" : "Archived version"}</strong>
     <span>{locale === "pt-BR" ? "Este conteúdo não representa a versão estável atual." : "This content does not represent the current stable version."}</span>
-    <a href={latestHref}>{locale === "pt-BR" ? "Abrir versão atual" : "Open current version"} →</a>
+    <a href={latestHref}>{locale === "pt-BR" ? "Abrir" : "Open"} v{latestVersion} →</a>
   </aside>
 {/if}
 

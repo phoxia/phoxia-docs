@@ -158,3 +158,10 @@ test("latest aliases resolve dynamically and preserve locale and article", async
   await page.goto("/pt-BR/auditlog/latest");
   await expect(page).toHaveURL(/\/pt-BR\/auditlog\/0\.1\.0$/);
 });
+
+test("archived product versions expose a stable-version action", async ({ page }) => {
+  await page.goto("/kit/1.0.0/installation");
+  const notice = page.getByRole("status");
+  await expect(notice).toContainText("archived", { ignoreCase: true });
+  await expect(notice.getByRole("link", { name: /v1\.0\.2/ })).toHaveAttribute("href", "/kit/1.0.2/installation");
+});

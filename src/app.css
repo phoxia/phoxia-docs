@@ -48,6 +48,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
 
 .skip-link { position: fixed; top: -100px; left: 1rem; z-index: 100; padding: .5rem .8rem; background: var(--amber); color: var(--bg); border-radius: 8px; font-weight: 600; }
 .skip-link:focus { top: .75rem; }
+.noscript-search { padding: 9px 20px; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--border); text-align: center; font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
