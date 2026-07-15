@@ -1,6 +1,6 @@
 # Activity filters and shared navigation design
 
-Status: proposed
+Status: accepted
 
 ## Objective
 
