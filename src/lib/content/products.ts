@@ -128,6 +128,13 @@ export const listDocuments = (product: string, version: string) => {
 };
 export const getDocument = (product: string, version: string, slug: string) => listDocuments(product, version).find((item) => item.slug === slug);
 export const docsHref = (product: string, version: string, article = "", locale: Locale = "en") => `${locale === "pt-BR" ? "/pt-BR" : ""}/${product}/${version}${article ? `/${article}` : ""}`;
+export function productHref(targetProduct: string, locale: Locale): string {
+  const product = getProduct(targetProduct);
+  return product ? docsHref(product.slug, product.latestVersion, "", locale) : locale === "pt-BR" ? "/pt-BR" : "/";
+}
+export function versionHref(product: string, targetVersion: string, active: string, locale: Locale): string {
+  return docsHref(product, targetVersion, active && getDocument(product, targetVersion, active) ? active : "", locale);
+}
 export function localeHref(pathname: string, locale: Locale): string {
   const unprefixed = pathname.replace(/^\/pt-BR(?=\/|$)/, "") || "/";
   return locale === "pt-BR" ? (unprefixed === "/" ? "/pt-BR" : `/pt-BR${unprefixed}`) : unprefixed;

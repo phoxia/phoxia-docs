@@ -6,7 +6,7 @@
   let opener: HTMLButtonElement;
 </script>
 
-<button bind:this={opener} class="open-drawer" aria-label={locale === "pt-BR" ? "Abrir navegação da documentação" : "Open documentation navigation"} onclick={() => dialog.showModal()}><span>{product.navName} <strong>v{version}</strong></span><b aria-hidden="true">☰</b></button>
+<button bind:this={opener} class="open-drawer" aria-label={locale === "pt-BR" ? "Abrir navegação da documentação" : "Open documentation navigation"} onclick={() => dialog.showModal()}><span>{product.navName} · <strong>v{version}</strong></span><b aria-hidden="true">☰</b></button>
 <dialog bind:this={dialog} aria-label={locale === "pt-BR" ? "Navegação da documentação" : "Documentation navigation"} onclose={() => opener.focus()} onclick={(event) => { if ((event.target as Element).closest("a")) dialog.close(); }}><header><span>{locale === "pt-BR" ? "Documentação" : "Documentation"}</span><button aria-label={locale === "pt-BR" ? "Fechar navegação da documentação" : "Close documentation navigation"} onclick={() => dialog.close()}>×</button></header><DocsNav {product} {version} {active} {locale} /></dialog>
 
 <style>

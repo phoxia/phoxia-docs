@@ -43,14 +43,27 @@ test("left navigation version and header locale controls preserve the article", 
   const scope = testInfo.project.name === "mobile" ? page.getByRole("dialog", { name: "Documentation navigation" }) : page.locator(".docs-layout > .left");
   const nav = scope.getByRole("navigation", { name: "Kit documentation" });
   const version = nav.getByLabel("Product version");
-  await expect(version).toContainText("Kit v1.0.1");
+  await expect(version).toContainText("v1.0.1");
   await version.click();
-  await expect(nav.locator(".versions a")).toHaveText(["v1.0.2latest", "v1.0.1", "v1.0.0"]);
+  await expect(nav.locator(".version-picker .context-menu a")).toHaveText(["v1.0.2latest", "v1.0.1", "v1.0.0"]);
   await nav.getByRole("link", { name: "v1.0.2", exact: true }).click();
   await expect(page).toHaveURL(/\/kit\/1\.0\.2\/installation$/);
   await page.getByLabel("Language").click();
   await page.getByRole("link", { name: "Português", exact: true }).click();
   await expect(page).toHaveURL(/\/pt-BR\/kit\/1\.0\.2\/installation$/);
+});
+
+test("sidebar stacks product before version and preserves valid article paths", async ({ page }, testInfo) => {
+  await page.goto("/kit/1.0.2/installation");
+  if (testInfo.project.name === "mobile") await page.getByRole("button", { name: "Open documentation navigation" }).click();
+  const scope = testInfo.project.name === "mobile" ? page.getByRole("dialog", { name: "Documentation navigation" }) : page.locator(".docs-layout > .left");
+  const nav = scope.getByRole("navigation", { name: "Kit documentation" });
+  const selectors = nav.locator(".context-selectors details");
+  await expect(selectors).toHaveCount(2);
+  await expect(selectors.nth(0)).toContainText("Kit");
+  await expect(selectors.nth(1)).toContainText("v1.0.2");
+  await expect(nav.locator('.product-picker a', { hasText: "Auditlog" })).toHaveAttribute("href", "/auditlog/0.1.0");
+  await expect(nav.locator('.version-picker a', { hasText: "v1.0.1" })).toHaveAttribute("href", "/kit/1.0.1/installation");
 });
 
 test("table of contents remains available in a collapsible control", async ({ page }, testInfo) => {
@@ -93,7 +106,8 @@ test("mobile documentation navigation opens in a drawer", async ({ page }, testI
   await page.getByRole("button", { name: "Open documentation navigation" }).click();
   const drawer = page.getByRole("dialog", { name: "Documentation navigation" });
   await expect(drawer).toBeVisible();
-  await expect(drawer.getByLabel("Product version")).toContainText("Kit v1.0.2");
+  await expect(drawer.getByLabel("Product", { exact: true })).toContainText("Kit");
+  await expect(drawer.getByLabel("Product version")).toContainText("v1.0.2");
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
 });

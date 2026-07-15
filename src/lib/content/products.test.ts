@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
-import { docsHref, getDocument, getProduct, getVersion, listDocuments, localeHref, parseDocsPath, products } from "./products.ts";
+import { docsHref, getDocument, getProduct, getVersion, listDocuments, localeHref, parseDocsPath, productHref, products, versionHref } from "./products.ts";
 
 test("publishes the approved immutable product versions", () => {
   assert.deepEqual(getProduct("kit")?.versions.map(({ version }) => version), ["1.0.0", "1.0.1", "1.0.2"]);
@@ -25,6 +25,15 @@ test("builds canonical versioned locale URLs", () => {
   assert.equal(docsHref("kit", "1.0.2", "installation", "pt-BR"), "/pt-BR/kit/1.0.2/installation");
   assert.equal(localeHref("/kit/1.0.2/installation", "pt-BR"), "/pt-BR/kit/1.0.2/installation");
   assert.equal(localeHref("/pt-BR/kit/1.0.2/installation", "en"), "/kit/1.0.2/installation");
+});
+
+test("product selection opens the target stable home", () => {
+  assert.equal(productHref("auditlog", "pt-BR"), "/pt-BR/auditlog/0.1.0");
+});
+
+test("version selection preserves only an article present in the target", () => {
+  assert.equal(versionHref("kit", "1.0.1", "installation", "en"), "/kit/1.0.1/installation");
+  assert.equal(versionHref("kit", "1.0.1", "command-reference", "en"), "/kit/1.0.1");
 });
 
 test("parses only known versioned documentation paths", () => {
