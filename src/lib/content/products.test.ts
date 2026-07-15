@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
-import { docsHref, getDocument, getProduct, getVersion, localeHref, parseDocsPath, products } from "./products.ts";
+import { docsHref, getDocument, getProduct, getVersion, listDocuments, localeHref, parseDocsPath, products } from "./products.ts";
 
 test("publishes the approved immutable product versions", () => {
   assert.deepEqual(getProduct("kit")?.versions.map(({ version }) => version), ["1.0.0", "1.0.1", "1.0.2"]);
@@ -41,6 +41,11 @@ test("resolves revisions only through the selected release manifest", () => {
 
 test("latestVersion is always the final published manifest", () => {
   for (const product of products) assert.equal(product.latestVersion, product.versions.at(-1)?.version);
+});
+
+test("latest Kit release includes the complete operational reference", () => {
+  const slugs = listDocuments("kit", "1.0.2").map(({ slug }) => slug);
+  assert.deepEqual(["command-reference", "skills-reference", "profile-reference", "workflow-reference", "visual-fidelity-reference", "plugins-and-integrations"].filter((slug) => !slugs.includes(slug)), []);
 });
 
 test("all catalog sources exist and stay inside content", () => {

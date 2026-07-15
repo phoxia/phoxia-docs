@@ -60,6 +60,14 @@ const kitBase = [
 
 const kitGovernance = revision("kit-documentation-governance-r1", "documentation-governance", "governance", "1.0.1", "1.0.1", "DOCUMENTATION-GOVERNANCE", ["Documentation governance", "When to update documentation and decision records."], ["Governança da documentação", "Quando atualizar documentação e registros de decisão."]);
 const kitIntegrity = revision("kit-package-integrity-r1", "package-integrity", "release", "1.0.2", "1.0.2", "PACKAGE-INTEGRITY", ["Package integrity", "Release manifests, checksums and maintainer approval."], ["Integridade do pacote", "Manifestos de release, checksums e aprovação do mantenedor."]);
+const kitReference = [
+  revision("kit-command-reference-r1", "command-reference", "reference", "1.0.2", "1.0.2", "COMMAND-REFERENCE", ["Command reference", "Every CLI command, AI workflow command, option and phxdk alias."], ["Referência de comandos", "Todos os comandos do CLI, comandos de fluxo com IA, opções e o alias phxdk."]),
+  revision("kit-skills-reference-r1", "skills-reference", "reference", "1.0.2", "1.0.2", "SKILLS-REFERENCE", ["Skills reference", "Purpose, trigger and usage of every bundled Phoxia skill."], ["Referência de skills", "Objetivo, gatilho e uso de cada skill Phoxia incluída."]),
+  revision("kit-profile-reference-r1", "profile-reference", "reference", "1.0.2", "1.0.2", "PROFILE-REFERENCE", ["Profile reference", "Exact defaults, skills, agents and boundaries for every profile."], ["Referência de perfis", "Padrões, skills, agentes e limites exatos de cada perfil."]),
+  revision("kit-workflow-reference-r1", "workflow-reference", "reference", "1.0.2", "1.0.2", "WORKFLOW-REFERENCE", ["Workflow reference", "End-to-end project, feature, fix, review, docs, release and operations flows."], ["Referência de fluxos", "Fluxos completos de projeto, feature, correção, revisão, docs, release e operações."]),
+  revision("kit-visual-fidelity-reference-r1", "visual-fidelity-reference", "reference", "1.0.2", "1.0.2", "VISUAL-FIDELITY-REFERENCE", ["Visual Fidelity reference", "References, contracts, screenshots, pixel diffs, accessibility and approval."], ["Referência de Fidelidade Visual", "Referências, contratos, screenshots, diffs de pixels, acessibilidade e aprovação."]),
+  revision("kit-plugins-integrations-r1", "plugins-and-integrations", "reference", "1.0.2", "1.0.2", "PLUGINS-AND-INTEGRATIONS", ["Plugins and integrations", "Bundled plugins, external plugin policy, Ponytail, Superpowers and Playwright."], ["Plugins e integrações", "Plugins incluídos, política externa, Ponytail, Superpowers e Playwright."])
+];
 
 const auditlogBase = [
   revision("auditlog-installation-r1", "installation", "start", "0.1.0", "0.1.0", "INSTALLATION", ["Installation", "Add Auditlog and prepare its database table."], ["Instalação", "Adicione o Auditlog e prepare sua tabela no banco."]),
@@ -82,12 +90,13 @@ const kit: ProductDocs = {
     ["architecture", "#3b82f6", "Architecture", "Arquitetura", "Understand profiles and composition."],
     ["governance", "#28c840", "Governance", "Governança", "Apply public project standards."],
     ["release", "#f97316", "Release", "Release", "Publish and verify releases."]
+    ,["reference", "#ef4444", "Reference", "Referência", "Look up exact commands, skills and integration contracts."]
   ]),
-  revisions: Object.fromEntries([...kitBase, kitGovernance, kitIntegrity].map((item) => [item.id, item])),
+  revisions: Object.fromEntries([...kitBase, kitGovernance, kitIntegrity, ...kitReference].map((item) => [item.id, item])),
   versions: [
     { version: "1.0.0", date: "2026-07-13", status: "archived", documents: kitBase.map(({ id }) => id) },
     { version: "1.0.1", date: "2026-07-14", status: "archived", documents: [...kitBase.map(({ id }) => id), kitGovernance.id] },
-    { version: "1.0.2", date: "2026-07-14", status: "stable", documents: [...kitBase.map(({ id }) => id), kitGovernance.id, kitIntegrity.id] }
+    { version: "1.0.2", date: "2026-07-14", status: "stable", documents: [...kitBase.map(({ id }) => id), kitGovernance.id, kitIntegrity.id, ...kitReference.map(({ id }) => id)] }
   ]
 };
 

@@ -5,7 +5,9 @@ test("Kit home exposes all real documentation", async ({ page }) => {
   await expect(page).toHaveURL(/\/kit\/1\.0\.2$/);
   await expect(page).toHaveTitle("Phoxia • Kit");
   await expect(page.getByRole("heading", { level: 1, name: "Build with project context" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Kit documentation" }).locator(".article-link")).toHaveCount(18);
+  await expect(page.getByRole("navigation", { name: "Kit documentation" }).locator(".article-link")).toHaveCount(24);
+  await expect(page.getByRole("link", { name: "Command reference", exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Skills reference", exact: true }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Installation", exact: true }).first()).toHaveAttribute("href", "/kit/1.0.2/installation");
 });
 
@@ -37,6 +39,7 @@ test("left navigation version and header locale controls preserve the article", 
   const version = page.getByRole("navigation", { name: "Kit documentation" }).getByLabel("Product version");
   await expect(version).toContainText("Kit v1.0.1");
   await version.click();
+  await expect(page.locator(".versions a")).toHaveText(["v1.0.2latest", "v1.0.1", "v1.0.0"]);
   await page.getByRole("link", { name: "v1.0.2", exact: true }).click();
   await expect(page).toHaveURL(/\/kit\/1\.0\.2\/installation$/);
   await page.getByLabel("Language").click();
