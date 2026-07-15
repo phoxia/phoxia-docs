@@ -91,3 +91,12 @@ test("mobile documentation navigation opens in a drawer", async ({ page }, testI
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
 });
+
+test("latest aliases resolve dynamically and preserve locale and article", async ({ page }) => {
+  await page.goto("/kit/latest");
+  await expect(page).toHaveURL(/\/kit\/1\.0\.2$/);
+  await page.goto("/kit/latest/installation");
+  await expect(page).toHaveURL(/\/kit\/1\.0\.2\/installation$/);
+  await page.goto("/pt-BR/auditlog/latest");
+  await expect(page).toHaveURL(/\/pt-BR\/auditlog\/0\.1\.0$/);
+});
