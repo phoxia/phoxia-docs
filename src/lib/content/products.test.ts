@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { docsHref, getDocument, getProduct, getVersion, localeHref, parseDocsPath, products } from "./products.ts";
+
+test("publishes the approved immutable product versions", () => {
+  assert.deepEqual(getProduct("kit")?.versions.map(({ version }) => version), ["1.0.0", "1.0.1", "1.0.2"]);
+  assert.equal(getProduct("kit")?.latestVersion, "1.0.2");
+  assert.deepEqual(getProduct("auditlog")?.versions.map(({ version }) => version), ["0.1.0"]);
+});
+
+test("every released document has both translations", () => {
+  for (const product of products) for (const version of product.versions) {
+    for (const document of version.documents.map((id) => product.revisions[id])) {
+      assert.ok(document);
+      assert.ok(document.translations.en.source);
+      assert.ok(document.translations["pt-BR"].source);
+    }
+  }
+});
+
+test("builds canonical versioned locale URLs", () => {
+  assert.equal(docsHref("kit", "1.0.2", "installation", "en"), "/kit/1.0.2/installation");
+  assert.equal(docsHref("kit", "1.0.2", "installation", "pt-BR"), "/pt-BR/kit/1.0.2/installation");
+  assert.equal(localeHref("/kit/1.0.2/installation", "pt-BR"), "/pt-BR/kit/1.0.2/installation");
+  assert.equal(localeHref("/pt-BR/kit/1.0.2/installation", "en"), "/kit/1.0.2/installation");
+});
+
+test("parses only known versioned documentation paths", () => {
+  assert.deepEqual(parseDocsPath("/pt-BR/kit/1.0.2/installation"), { locale: "pt-BR", product: "kit", version: "1.0.2", article: "installation" });
+  assert.equal(parseDocsPath("/kit/latest"), undefined);
+  assert.equal(parseDocsPath("/kit/99.0.0/installation"), undefined);
+});
+
+test("resolves revisions only through the selected release manifest", () => {
+  assert.equal(getDocument("kit", "1.0.0", "documentation-governance"), undefined);
+  assert.equal(getDocument("kit", "1.0.1", "documentation-governance")?.introduced, "1.0.1");
+  assert.equal(getVersion("kit", "99.0.0"), undefined);
+});
+
+test("latestVersion is always the final published manifest", () => {
+  for (const product of products) assert.equal(product.latestVersion, product.versions.at(-1)?.version);
+});
