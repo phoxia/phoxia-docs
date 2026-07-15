@@ -35,8 +35,9 @@
 - `src/lib/components/DocsHome.svelte`: shared product-version overview.
 - `src/lib/components/DocsNav.svelte`: grouped product/version navigation and mobile drawer content.
 - `src/lib/components/ArticlePage.svelte`: shared article shell and rich-block styles.
-- `src/lib/components/Header.svelte`: product/version, compact locale and theme controls.
+- `src/lib/components/Header.svelte`: Phoxia Docs identity plus compact locale and theme controls.
 - `src/lib/components/GlobalHome.svelte`: shared localized global home.
+- `src/lib/components/GettingStarted.svelte`: localized ecosystem entry guide.
 - `src/lib/components/QuickStart.svelte`: localized interactive Kit Quick Start.
 - `src/lib/components/RfcComingSoon.svelte`: localized RFC coming-soon page from one translation object.
 - `src/routes/[product]/[version=semver]/**`: English versioned product routes.
@@ -135,6 +136,7 @@ export interface ProductVersion { version: string; date: string; status: "stable
 export interface ProductDocs {
   slug: string;
   name: string;
+  navName: string;
   latestVersion: string;
   groups: DocsGroup[];
   revisions: Record<string, DocumentRevision>;
@@ -154,7 +156,7 @@ export const docsHref = (product: string, version: string, article = "", locale:
 export const localeHref = (pathname: string, locale: Locale) => locale === "pt-BR" ? `/pt-BR${pathname.replace(/^\/pt-BR(?=\/|$)/, "")}` : pathname.replace(/^\/pt-BR(?=\/|$)/, "") || "/";
 ```
 
-Define `kit` with versions `1.0.0`, `1.0.1`, `1.0.2`; define `auditlog` with `0.1.0`. Use these exact new revision slugs:
+Define `kit` with `navName: "Kit"` and versions `1.0.0`, `1.0.1`, `1.0.2`; define `auditlog` with `navName: "Auditlog"` and `0.1.0`. Use these exact new revision slugs:
 
 ```text
 kit 1.0.1: documentation-governance
@@ -359,9 +361,10 @@ test("unversioned Kit redirects to the latest published version", async ({ page 
   await expect(page).toHaveURL(/\/kit\/1\.0\.2$/);
 });
 
-test("version and locale controls preserve the current article", async ({ page }) => {
+test("left navigation version and header locale controls preserve the current article", async ({ page }) => {
   await page.goto("/kit/1.0.1/installation");
-  await page.getByLabel("Product version").click();
+  await page.getByRole("navigation", { name: "Kit documentation" }).getByLabel("Product version").click();
+  await expect(page.getByLabel("Product version")).toContainText("Kit v1.0.1");
   await page.getByRole("link", { name: "v1.0.2" }).click();
   await expect(page).toHaveURL(/\/kit\/1\.0\.2\/installation$/);
   await page.getByLabel("Language").click();
@@ -396,7 +399,7 @@ Branch in each article page only for `data.article.kind === "quickstart"`; rende
 
 Resolve the product from the catalog and use `redirect(308, docsHref(product.slug, product.latestVersion, params.article ?? "", locale))`. Redirect `/kit`, `/pt-BR/kit`, `/kit/<old-article>` and `/pt-BR/kit/<old-article>` to Kit's current `latestVersion`; redirect the Auditlog roots through the same catalog rule. Unknown products return the localized 404 instead of guessing a version.
 
-- [ ] **Step 6: Make Header use parsed route context**
+- [ ] **Step 6: Keep Header focused on locale and theme**
 
 Keep the existing theme behavior. Replace the language entries with exactly:
 
@@ -405,7 +408,7 @@ Keep the existing theme behavior. Replace the language entries with exactly:
 <a href={localeHref(page.url.pathname, "pt-BR")}>Português</a>
 ```
 
-When `parseDocsPath()` succeeds, render a `Product version` menu from that product's real versions. Each version link uses the current article if present in the target manifest; otherwise it links to the target overview.
+Do not place the version selector in `Header.svelte`. Product/version context belongs to `DocsNav.svelte`; Header keeps only identity, the two locale links and the existing theme behavior.
 
 - [ ] **Step 7: Run route, header and build checks**
 
@@ -439,7 +442,9 @@ git commit -m "feat(docs): add canonical versioned routes"
 ```ts
 test("documentation uses grouped navigation and article-first mobile flow", async ({ page }, testInfo) => {
   await page.goto("/kit/1.0.2/installation");
-  await expect(page.getByRole("navigation", { name: "Kit documentation" }).getByText("Get started")).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Kit documentation" });
+  await expect(navigation.getByLabel("Product version")).toContainText("Kit v1.0.2");
+  await expect(navigation.getByText("Get started")).toBeVisible();
   if (testInfo.project.name === "mobile") {
     await expect(page.getByRole("heading", { level: 1, name: /Installation|Instalação/ })).toBeInViewport();
     await page.getByLabel("Open documentation navigation").click();
@@ -467,7 +472,7 @@ Expected: FAIL on grouped navigation, mobile drawer and `.code-header` geometry.
 
 - [ ] **Step 3: Implement grouped DocsHome and DocsNav**
 
-Render only groups and documents present in the selected version manifest. Use the approved group colors, 258-pixel desktop sidebar, sticky viewport scrolling, beginner path and two-column category cards. Do not render inactive catalog links.
+Render only groups and documents present in the selected version manifest. At the top of the 258-pixel sidebar, render a `Product version` button labeled `${product.navName} v${version}` and its real version links. Preserve the current article when it exists in the target manifest; otherwise link to the target overview. Keep the same selector inside the mobile navigation drawer. Use the approved group colors, sticky viewport scrolling, beginner path and two-column category cards. Do not render inactive catalog links.
 
 At 720 pixels and below, hide the inline navigation and expose a 44-pixel menu button plus modal drawer. Focus the close button when opened, close on Escape and restore focus to the opener.
 
@@ -497,21 +502,25 @@ git add src/lib/components tests/kit-docs.spec.ts
 git commit -m "feat(docs): match approved documentation reading surfaces"
 ```
 
-### Task 6: Complete Global, Quick Start and RFC Localization
+### Task 6: Ecosystem Home, Getting Started, Quick Start and RFC Localization
 
 **Files:**
 - Create: `src/lib/components/GlobalHome.svelte`
+- Create: `src/lib/components/GettingStarted.svelte`
 - Modify: `src/routes/+page.svelte`
 - Modify: `src/routes/pt-BR/+page.svelte`
+- Create: `src/routes/getting-started/+page.svelte`
+- Create: `src/routes/pt-BR/getting-started/+page.svelte`
 - Modify: `src/lib/components/QuickStart.svelte`
 - Modify: `src/lib/components/RfcComingSoon.svelte`
+- Modify: `src/lib/build-assets.test.ts`
 - Modify: `tests/global-home.spec.ts`
 - Modify: `tests/quickstart.spec.ts`
 - Modify: `tests/public-boundary.spec.ts`
 
 **Interfaces:**
-- Consumes: route locale and canonical latest-version links.
-- Produces: complete per-component `translations` objects for every non-article page.
+- Consumes: route locale, the product/version catalog, `buildCommand()` and the installed `@phoxia/lux` assets.
+- Produces: complete per-component `translations` objects, exactly four product cards, release-derived activity and localized Getting Started routes.
 
 - [ ] **Step 1: Add failing Portuguese copy tests**
 
@@ -521,12 +530,27 @@ test("Portuguese global home is the complete localized directory", async ({ page
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Documentação para o ecossistema Phoxia");
   await expect(page.getByRole("link", { name: /Phoxia Kit/ })).toHaveAttribute("href", "/pt-BR/kit/1.0.2");
   await expect(page.getByRole("link", { name: /Phoxia Auditlog/ })).toHaveAttribute("href", "/pt-BR/auditlog/0.1.0");
+  await expect(page.locator(".product-title strong")).toHaveText(["Phoxia Kit", "Phoxia Auditlog", "Phoxia Watch", "Phoxia Tools"]);
+  await expect(page.getByText("Planejado", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Introdução à Phoxia" })).toHaveAttribute("href", "/pt-BR/getting-started");
+  await expect(page.getByRole("heading", { name: "Atividade recente" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Phoxia Kit v1\.0\.2/ })).toHaveAttribute("href", "/pt-BR/kit/1.0.2");
+});
+
+test("Getting Started exposes real ecosystem entry points", async ({ page }) => {
+  await page.goto("/getting-started");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Getting started with Phoxia");
+  await expect(page.getByRole("link", { name: /Start with Phoxia Kit/ })).toHaveAttribute("href", "/kit/1.0.2");
+  await expect(page.getByRole("link", { name: /Explore Phoxia Auditlog/ })).toHaveAttribute("href", "/auditlog/0.1.0");
 });
 
 test("Portuguese Quick Start translates controls without translating CLI values", async ({ page }) => {
   await page.goto("/pt-BR/kit/1.0.2/quick-start");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Planeje a configuração do Phoxia DevKit");
-  await expect(page.locator(".command code")).toContainText("--targets");
+  await page.getByRole("button", { name: "Personalizar" }).click();
+  await page.getByRole("button", { name: "Somente Codex" }).click();
+  await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init --targets codex");
+  await expect(page.locator("main")).not.toContainText(/phoxia\/starter|--target |--no-backup|npx phoxia-devkit/);
 });
 ```
 
@@ -534,11 +558,11 @@ test("Portuguese Quick Start translates controls without translating CLI values"
 
 Run: `npm run build && npx playwright test tests/global-home.spec.ts tests/quickstart.spec.ts tests/public-boundary.spec.ts`
 
-Expected: FAIL on the full Portuguese home and Quick Start headings.
+Expected: FAIL on the four-product directory, real activity, Getting Started route and reference-matched Quick Start mode controls.
 
 - [ ] **Step 3: Reuse one component per page with local translation objects**
 
-Keep the current five-product directory and shared-document section, but make planned state explicit instead of presenting inactive cards as available documentation. Kit and Auditlog link to their canonical latest-version routes; Pulse, Identity and Storage remain translated planned entries without fake links. Define the complete UI copy object as:
+Render exactly four product cards in this order: Phoxia Kit and Phoxia Auditlog as available links to their localized latest-version routes, then Phoxia Watch and Phoxia Tools as non-link planned cards. Do not render Phoxia ID, Phoxia Archive, Pulse, Identity or Storage. Define the complete UI copy object as:
 
 ```ts
 const translations = {
@@ -549,7 +573,7 @@ const translations = {
     products: "Products", available: "Available", planned: "Planned",
     view: "View documentation →", documentationPending: "Documentation pending",
     shared: "Shared documentation", recent: "Recent activity",
-    noActivity: "No documented activity yet"
+    gettingStarted: "Getting started with Phoxia", changelog: "View all releases"
   },
   "pt-BR": {
     eyebrow: "Documentação do ecossistema Phoxia",
@@ -558,12 +582,35 @@ const translations = {
     products: "Produtos", available: "Disponível", planned: "Planejado",
     view: "Ver documentação →", documentationPending: "Documentação pendente",
     shared: "Documentação compartilhada", recent: "Atividade recente",
-    noActivity: "Nenhuma atividade documentada ainda"
+    gettingStarted: "Introdução à Phoxia", changelog: "Ver todas as releases"
   }
 } as const satisfies Record<Locale, Record<string, string>>;
 ```
 
-Put every product description and shared-document label in the same locale-owned data model, including Pulse, Identity and Storage. The Portuguese home test asserts all five product names, both available versioned links, all three `Planejado` labels and the translated shared/recent headings. This prevents partial English fallback in `/pt-BR`.
+Put every visible product description and shared-document label in the same locale-owned data model. Derive recent activity directly in `GlobalHome.svelte` from `products.flatMap(product => product.versions.map(...))`, sort by `date` then version descending, and show the newest four entries. Each entry links with `docsHref()` to its exact product version; the section also links to `https://changelog.phoxia.org` or `https://changelog.phoxia.org/pt-BR`. Do not fetch data or copy Changelog JSON.
+
+Create `GettingStarted.svelte` with this exact route-level copy:
+
+```ts
+const translations = {
+  en: {
+    eyebrow: "Start here", title: "Getting started with Phoxia",
+    lead: "Choose the public Phoxia product that matches what you need to do.",
+    kit: "Start with Phoxia Kit", kitBody: "Configure repository-aware workflows for Claude Code and Codex.",
+    auditlog: "Explore Phoxia Auditlog", auditlogBody: "Add structured, security-focused audit events to Rust services.",
+    releases: "Follow public releases", standards: "Read public RFCs"
+  },
+  "pt-BR": {
+    eyebrow: "Comece aqui", title: "Introdução à Phoxia",
+    lead: "Escolha o produto público da Phoxia que corresponde ao que você precisa fazer.",
+    kit: "Comece com o Phoxia Kit", kitBody: "Configure fluxos de trabalho conscientes do repositório para Claude Code e Codex.",
+    auditlog: "Explore o Phoxia Auditlog", auditlogBody: "Adicione eventos de auditoria estruturados e focados em segurança a serviços Rust.",
+    releases: "Acompanhe as releases públicas", standards: "Leia os RFCs públicos"
+  }
+} as const;
+```
+
+Use the existing header and a static-bundled `lux-happy.svg` beside the introduction. Link Kit and Auditlog through `docsHref()`, Changelog through its locale root and RFCs through the locale-preserving local route.
 
 `RfcComingSoon.svelte` uses this complete object:
 
@@ -574,11 +621,15 @@ const translations = {
 } as const;
 ```
 
-For `QuickStart.svelte`, move every current English string into the `en` side and add the same keys under `pt-BR`. The Portuguese step titles are exactly `Repositório`, `Destinos de IA`, `Perfil do projeto`, `Modo de alteração`, `Skills vendorizadas`, `Somente prévia`, `Revisar impacto`, `Leia os avisos`, `Copie o comando` and `Execute localmente quando estiver pronto`. The plan labels are `Destinos`, `Perfil`, `Modo`, `Skills` and `Execução`; actions are `Copiar`, `Copiado`, `Selecionado` and `Redefinir plano`. Keep CLI options and generated command values in English. Type the object with one shared `QuickStartCopy` interface and `satisfies Record<Locale, QuickStartCopy>` so a missing visible string fails `svelte-check`.
+For `QuickStart.svelte`, follow `QuickStart.dc.html` SHA-256 `530a43b747f98789fff8c118b8d48f74a228c9fc8133624e0fbad521c896feb3`: Recommended and Customize controls, ten-step rail, sticky/collapsible summary, warning area, generated command and verification guidance. Recommended uses the current defaults; Customize exposes only the five real `buildCommand()` decisions: targets, profile, mode, vendored skills and dry run. Keep the command prefix exactly `npx @phoxia/devkit init` and never emit the reference-only `phoxia/starter`, singular `--target`, `--no-backup` or `npx phoxia-devkit` values.
+
+Move every visible English string into the `en` side and add the same keys under `pt-BR`. The Portuguese step titles remain `Repositório`, `Destinos de IA`, `Perfil do projeto`, `Modo de alteração`, `Skills vendorizadas`, `Somente prévia`, `Revisar impacto`, `Leia os avisos`, `Copie o comando` and `Execute localmente quando estiver pronto`. Add `Recomendado`, `Personalizar`, `Seu plano de configuração`, `Ocultar` and `Mostrar`; actions remain `Copiar`, `Copiado`, `Selecionado` and `Redefinir plano`. Type the object with one shared `QuickStartCopy` interface and `satisfies Record<Locale, QuickStartCopy>`.
+
+Keep `lux-explaining.svg` in the introduction and switch only among installed Lux SVG expressions for meaningful states. Do not add CSS keyframes, Svelte transitions or another animated asset. The Lux SVGs are the sole motion and already disable it under `prefers-reduced-motion`.
 
 - [ ] **Step 4: Remove the global fake search surface**
 
-Delete `Search coming soon` and its inactive visual field from both locales. Search is excluded until its approved design and behavior arrive.
+Delete `Search coming soon` and its inactive visual field from both locales. Search is excluded until its approved design and behavior arrive. Extend `src/lib/build-assets.test.ts` to assert built HTML contains no `file://`, `cdn.jsdelivr.net` or other Lux network URL and that at least one emitted asset filename starts with `lux-`.
 
 - [ ] **Step 5: Run localized page tests**
 
@@ -589,7 +640,7 @@ Expected: PASS on all configured viewports.
 - [ ] **Step 6: Commit global localization**
 
 ```bash
-git add src/lib/components/GlobalHome.svelte src/lib/components/QuickStart.svelte src/lib/components/RfcComingSoon.svelte src/routes tests
+git add src/lib/components/GlobalHome.svelte src/lib/components/GettingStarted.svelte src/lib/components/QuickStart.svelte src/lib/components/RfcComingSoon.svelte src/lib/build-assets.test.ts src/routes tests
 git commit -m "feat(docs): localize all public documentation routes"
 ```
 
@@ -669,9 +720,11 @@ git commit -m "fix(changelog): preserve locale in documentation links"
 **Files:**
 - Create: `design/references/KitArticle.dc.html`
 - Create: `design/references/KitDocsHome.dc.html`
+- Create: `design/references/QuickStart.dc.html`
 - Create: `design/references/support.js`
 - Create: `design/screenshots/reference/kit-article-1440x1200.png`
 - Create: `design/screenshots/reference/kit-home-1440x1040.png`
+- Create: `design/screenshots/reference/quick-start-1440x1400.png`
 - Create: `design/screenshots/current/`
 - Create: `design/screenshots/diff/`
 - Create: `design/VISUAL-CONTRACT.md`
@@ -696,11 +749,12 @@ Expected:
 ```text
 a16a8789a275bb98f727cedae53538b1a795d198aeace771c48aeb7a84e8bf5b  design/references/KitArticle.dc.html
 108cc51514e9ec0d7b1aee80cd9110f756c9556561220a1b76073f52f3ccb2f5  design/references/KitDocsHome.dc.html
+530a43b747f98789fff8c118b8d48f74a228c9fc8133624e0fbad521c896feb3  design/references/QuickStart.dc.html
 ```
 
 - [ ] **Step 2: Render reference and current screenshots at identical viewports**
 
-Use Playwright at 1440 by 1200 for `KitArticle.dc.html` and `/kit/1.0.2/project-configuration`, and 1440 by 1040 for `KitDocsHome.dc.html` and `/kit/1.0.2`. Do not use `--full-page`; identical viewport dimensions are required.
+Use Playwright at 1440 by 1200 for `KitArticle.dc.html` and `/kit/1.0.2/project-configuration`, 1440 by 1040 for `KitDocsHome.dc.html` and `/kit/1.0.2`, and 1440 by 1400 for `QuickStart.dc.html` and `/kit/1.0.2/quick-start`. Do not use `--full-page`; identical viewport dimensions are required.
 
 - [ ] **Step 3: Generate difference images without adding an image dependency**
 
@@ -708,7 +762,7 @@ Use Playwright at 1440 by 1200 for `KitArticle.dc.html` and `/kit/1.0.2/project-
 
 - [ ] **Step 4: Record the visual contract and capability**
 
-`design/VISUAL-CONTRACT.md` records hashes, fonts, tokens, 258-pixel sidebar, 820-pixel home content, 760-pixel article content, breakpoints, controls, drawers, callouts, console geometry and excluded search/feedback regions.
+`design/VISUAL-CONTRACT.md` records all three hashes, fonts, tokens, 258-pixel sidebar, left-side version selector, 820-pixel home content, 760-pixel article content, Quick Start rail and summary, Lux-only motion, breakpoints, controls, drawers, callouts, console geometry and excluded search/feedback regions.
 
 `FEAT-0002` records canonical URLs, product ownership, locale behavior, immutable revisions, Changelog integration, fallback behavior, accessibility, tests and rollback to the previous unversioned routes.
 
