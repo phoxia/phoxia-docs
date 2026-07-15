@@ -73,7 +73,7 @@ export function renderMarkdown(markdown: string): { html: string; headings: Head
       const header = cells(line); index++;
       const rows: string[][] = [];
       while (index + 1 < lines.length && lines[index + 1].includes("|")) rows.push(cells(lines[++index]));
-      out.push(`<table><thead><tr>${header.map((cell) => `<th scope="col">${inline(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${header.map((_, cell) => `<td>${inline(row[cell] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+      out.push(`<div class="table-scroll" tabindex="0"><table><thead><tr>${header.map((cell) => `<th scope="col">${inline(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${header.map((_, cell) => `<td>${inline(row[cell] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
       continue;
     }
     const heading = /^(#{1,3})\s+(.+)$/.exec(line);

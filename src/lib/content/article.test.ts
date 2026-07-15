@@ -78,6 +78,7 @@ test("renders both real Markdown table shapes semantically", () => {
   const compact = renderMarkdown("| Scenario | Strong defaults |\n|---|---|\n| CLI | Rust or Go |");
   const wide = renderMarkdown("| Stage | Failure | Impact |\n|---|---|---|\n| Input | Abuse | High |");
   for (const result of [compact, wide]) {
+    assert.match(result.html, /<div class="table-scroll" tabindex="0"><table>/);
     assert.match(result.html, /<table>/);
     assert.match(result.html, /<thead><tr><th scope="col">/);
     assert.match(result.html, /<tbody><tr><td>/);

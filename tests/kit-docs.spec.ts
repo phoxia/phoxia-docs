@@ -222,3 +222,12 @@ test("Portuguese guided Skills route keeps its localized reference path", async 
     "/pt-BR/kit/1.0.2/skills-reference#phoxia-devkit"
   );
 });
+
+test("guided tables stay readable inside their own narrow-screen scroller", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/kit/1.0.2/how-to-use-skills");
+  const scroller = page.locator("article .table-scroll").first();
+  await expect(scroller).toBeVisible();
+  expect(await scroller.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
