@@ -23,8 +23,8 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Phoxia Auditlog/ })).toHaveAttribute("href", "/auditlog");
   await expect(page.locator("main")).not.toContainText(/Phoxia ID|Phoxia Archive/);
   await expect(page.getByLabel("Product version")).toHaveCount(0);
-  await expect(page.getByText("Search coming soon", { exact: true })).toBeVisible();
-  await expect(page.locator("kbd")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Search all documentation" })).toBeVisible();
+  await expect(page.locator("kbd")).toHaveText("⌘K");
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await expect(page.getByText(/RFC \d+/)).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
@@ -34,6 +34,12 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page.locator(".activity .activity-item")).toHaveCount(4);
   await expect(page.locator(".activity")).toContainText("Kit v1.0.2");
   await expect(page.locator(".activity")).toContainText("Auditlog v0.1.0");
+});
+
+test("global home exposes the search trigger and lists only catalog products as available", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Search all documentation" })).toHaveAttribute("data-search-open", "");
+  await expect(page.locator(".product:not(.planned)")).toHaveCount(2);
 });
 
 test("placeholder routes are deployable", async ({ page }) => {

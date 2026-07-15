@@ -14,6 +14,13 @@ test("Kit home exposes all real documentation", async ({ page }, testInfo) => {
   await expect(nav.getByRole("link", { name: "Installation", exact: true })).toHaveAttribute("href", "/kit/1.0.2/installation");
 });
 
+test("product home groups published documents and keeps a real beginner path", async ({ page }) => {
+  await page.goto("/kit/1.0.2");
+  await expect(page.locator(".path li")).toHaveCount(4);
+  await expect(page.locator(".section-summary")).toHaveCount(6);
+  await expect(page.locator("a[href='#']")).toHaveCount(0);
+});
+
 test("article renders sanitized Markdown and accessible copy", async ({ page }) => {
   await page.goto("/kit/1.0.2/installation");
   await expect(page).toHaveTitle("Phoxia • Installation");
