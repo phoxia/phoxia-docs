@@ -66,6 +66,30 @@ test("sidebar stacks product before version and preserves valid article paths", 
   await expect(nav.locator('.version-picker a', { hasText: "v1.0.1" })).toHaveAttribute("href", "/kit/1.0.1/installation");
 });
 
+test("product and version selectors close outside, between controls and after selection", async ({ page }, testInfo) => {
+  await page.goto("/kit/1.0.2/installation");
+  if (testInfo.project.name === "mobile") await page.getByRole("button", { name: "Open documentation navigation" }).click();
+  const scope = testInfo.project.name === "mobile" ? page.getByRole("dialog", { name: "Documentation navigation" }) : page.locator(".docs-layout > .left");
+  const nav = scope.getByRole("navigation", { name: "Kit documentation" });
+  const product = nav.locator(".product-picker");
+  const version = nav.locator(".version-picker");
+
+  await product.locator("summary").click();
+  await expect(product).toHaveAttribute("open", "");
+  await version.locator("summary").click();
+  await expect(product).not.toHaveAttribute("open", "");
+  await expect(version).toHaveAttribute("open", "");
+
+  await nav.locator("section p").first().click();
+  await expect(version).not.toHaveAttribute("open", "");
+  await version.locator("summary").click();
+  const selectedVersion = version.locator('a[aria-current="page"]');
+  await selectedVersion.evaluate((link) => link.addEventListener("click", (event) => event.preventDefault()));
+  await selectedVersion.click();
+  if (testInfo.project.name === "mobile") await expect(scope).toBeHidden();
+  else await expect(version).not.toHaveAttribute("open", "");
+});
+
 test("table of contents remains available in a collapsible control", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "desktop", "desktop uses the sticky table of contents");
   await page.goto("/kit/1.0.2/installation");
