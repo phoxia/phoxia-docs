@@ -1,20 +1,33 @@
 <script lang="ts">
-  import { articles } from "$lib/content/catalog";
-  let { active, locale = "en" } = $props<{ active?: string; locale?: string }>();
-  const base = $derived(locale === "pt-BR" ? "/pt-BR/kit" : "/kit");
+  import { docsHref, getDocument, listDocuments, type Locale, type ProductDocs } from "$lib/content/products";
+  let { product, version, active = "", locale: requestedLocale = "en" } = $props<{ product: ProductDocs; version: string; active?: string; locale?: Locale }>();
+  const locale: Locale = $derived(requestedLocale);
+  const documents = $derived(listDocuments(product.slug, version));
+  const targetHref = (target: string) => docsHref(product.slug, target, active && getDocument(product.slug, target, active) ? active : "", locale);
 </script>
-<nav class="docs-nav" aria-label="Kit documentation">
-  <div class="version"><i></i> Kit <strong>v1.0.0</strong></div>
-  <p>Documentation</p>
-  {#each articles as article}
-    <a href={`${base}/${article.slug}`} aria-current={active === article.slug ? "page" : undefined}>{article.title}</a>
+
+<nav class="docs-nav" aria-label={`${product.navName} documentation`}>
+  <details class="version-picker">
+    <summary aria-label="Product version"><i></i><span>{product.navName} <strong>v{version}</strong></span><b aria-hidden="true">⌄</b></summary>
+    <div class="versions">
+      {#each product.versions as release}
+        <a href={targetHref(release.version)} aria-label={`v${release.version}`} aria-current={release.version === version ? "page" : undefined}>v{release.version}{#if release.version === product.latestVersion}<small>latest</small>{/if}</a>
+      {/each}
+    </div>
+  </details>
+  {#each product.groups as group}
+    {@const items = documents.filter((document) => document.group === group.id)}
+    {#if items.length}
+      <section style={`--group:${group.color}`}>
+        <p>{group.translations[locale].label}</p>
+        {#each items as document}
+          <a class="article-link" href={docsHref(product.slug, version, document.slug, locale)} aria-current={active === document.slug ? "page" : undefined}>{document.translations[locale].title}</a>
+        {/each}
+      </section>
+    {/if}
   {/each}
 </nav>
+
 <style>
-  .docs-nav { padding: 24px 18px 40px; }
-  .version { display:flex; gap:8px; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border); color:var(--muted); font:11px "JetBrains Mono",monospace; }
-  .version i { width:6px; height:6px; border-radius:50%; background:var(--amber); } .version strong { color:var(--amber); }
-  p { margin:20px 10px 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font:11px "JetBrains Mono",monospace; }
-  a { display:block; color:var(--muted); text-decoration:none; font-size:13px; padding:6px 10px; border-left:2px solid transparent; border-radius:0 7px 7px 0; }
-  a:hover { color:var(--text); background:var(--surface2); } a[aria-current="page"] { color:var(--text); background:var(--surface2); border-color:var(--amber); }
+  .docs-nav{padding:20px 16px 40px}.version-picker{position:relative;margin-bottom:18px}.version-picker summary{display:flex;min-height:44px;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;color:var(--muted);cursor:pointer;font:11px "JetBrains Mono",monospace;list-style:none}.version-picker summary::-webkit-details-marker{display:none}.version-picker summary i{width:6px;height:6px;border-radius:50%;background:var(--amber)}.version-picker summary strong{color:var(--amber)}.version-picker summary b{margin-left:auto}.versions{position:absolute;z-index:5;inset:calc(100% + 6px) 0 auto;padding:6px;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;box-shadow:var(--shadow)}.versions a{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:7px;padding:8px 9px}.versions a[aria-current="page"]{background:var(--surface2)}.versions small{color:#28c840;font-size:9px}section+section{margin-top:15px}p{margin:0 10px 7px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font:10px "JetBrains Mono",monospace}section p:before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:var(--group)}a{display:block;color:var(--muted);text-decoration:none;font-size:13px;padding:6px 10px;border-left:2px solid transparent;border-radius:0 7px 7px 0}a:hover{color:var(--text);background:var(--surface2)}.article-link[aria-current="page"]{color:var(--text);background:var(--surface2);border-color:var(--group)}
 </style>

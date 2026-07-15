@@ -1,6 +1,7 @@
 <script lang="ts">
   import luxExplaining from "@phoxia/lux/assets/lux/lux-explaining.svg?url";
   import { buildCommand, type Mode, type Profile, type QuickStartOptions, type Target } from "$lib/quickstart/options";
+  let { locale = "en" } = $props<{ locale?: "en" | "pt-BR" }>();
   let options = $state<QuickStartOptions>({});
   let copyState = $state<"idle" | "copied" | "selected">("idle");
   let status = $state("");
@@ -12,7 +13,7 @@
 </script>
 
 <svelte:head><title>Phoxia • Kit Quick Start</title><meta name="description" content="Build a read-only Phoxia DevKit repository setup command." /></svelte:head>
-<main id="main-content" class="quickstart">
+<main id="main-content" class="quickstart" data-locale={locale}>
   <header class="intro"><div><p class="eyebrow"><i></i>Interactive Quick Start, read-only</p><h1>Plan your Phoxia DevKit setup</h1><p>This guide builds a command from the real CLI help. Nothing runs in this browser, and this page cannot read your machine.</p></div><img src={luxExplaining} alt="Lux, explaining" /></header>
   <div class="quick-layout">
     <div class="steps">

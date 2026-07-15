@@ -1,1 +1,1 @@
-<script lang="ts">import KitHome from "$lib/components/KitHome.svelte";</script><KitHome />
+<svelte:head><title>Phoxia • Kit</title></svelte:head>

@@ -6,6 +6,7 @@
   import Moon from "lucide-svelte/icons/moon";
   import Sun from "lucide-svelte/icons/sun";
   import { page } from "$app/state";
+  import { localeHref } from "$lib/content/products";
   import { onMount } from "svelte";
 
   type Theme = "system" | "light" | "dark";
@@ -15,8 +16,8 @@
   const themes: Theme[] = ["system", "light", "dark"];
   let media: MediaQueryList;
   let locale = $derived(page.url.pathname.startsWith("/pt-BR") ? "pt-BR" : "en");
-  let englishPath = $derived(page.url.pathname.replace(/^\/pt-BR(?=\/|$)/, "") || "/");
-  let portuguesePath = $derived(`/pt-BR${englishPath === "/" ? "" : englishPath}`);
+  let englishPath = $derived(localeHref(page.url.pathname, "en"));
+  let portuguesePath = $derived(localeHref(page.url.pathname, "pt-BR"));
 
   function applyTheme(value: Theme) {
     theme = value;
@@ -62,7 +63,7 @@
     <nav aria-label="Utility navigation">
       <div class="menu">
         <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">{locale === "pt-BR" ? "PT-BR" : "EN"}</span><ChevronDown size={12} /></button>
-        {#if languageOpen}<div class="popover language"><a class:selected={locale === "en"} aria-current={locale === "en" ? "page" : undefined} href={englishPath}>English <small>English</small></a><a class:selected={locale === "pt-BR"} aria-current={locale === "pt-BR" ? "page" : undefined} href={portuguesePath}>Português do Brasil <small>Portuguese (Brazil)</small></a></div>{/if}
+        {#if languageOpen}<div class="popover language"><a class:selected={locale === "en"} aria-current={locale === "en" ? "page" : undefined} href={englishPath}>English</a><a class:selected={locale === "pt-BR"} aria-current={locale === "pt-BR" ? "page" : undefined} href={portuguesePath}>Português</a></div>{/if}
       </div>
       <div class="menu">
         <button aria-label="Theme" aria-expanded={themeOpen} onclick={() => { themeOpen = !themeOpen; languageOpen = false; }}>
@@ -89,10 +90,9 @@
   .accent { color: var(--amber); font: 12px "JetBrains Mono", monospace; }
   .popover { position: absolute; right: 0; top: calc(100% + 8px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; z-index: 60; }
   .popover a, .popover button { width: 100%; border: 0; color: var(--text); padding: 8px 10px; border-radius: 8px; text-decoration: none; white-space: nowrap; }
-  .popover a { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
-  .popover small { color: var(--muted); font-size: 11px; }
+  .popover a { display: flex; font-size: 13px; }
   .popover .selected { background: var(--surface2); font-weight: 600; }
-  .language { width: 220px; }
+  .language { width: max-content; min-width: 126px; }
   .themes { width: 150px; }
   .themes button { justify-content: flex-start; }
   @media (max-width: 600px) { .domain, .github { display: none; } .bar { padding-inline: 20px; } }
