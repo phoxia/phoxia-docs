@@ -64,3 +64,27 @@ test("clipboard failure selects code and announces a manual action", async ({ pa
   await expect(copy).toHaveText("Copy", { timeout: 2500 });
   await expect(page.getByRole("status")).toHaveCount(0);
 });
+
+test("code starts at the top and copy stays in the header corner", async ({ page }) => {
+  await page.goto("/kit/1.0.2/installation");
+  const block = page.locator(".code-block").first();
+  const pre = await block.locator("pre").boundingBox();
+  const code = await block.locator("pre code").boundingBox();
+  const header = await block.locator(".code-header").boundingBox();
+  const copy = await block.getByRole("button", { name: "Copy code" }).boundingBox();
+  expect(code!.y - pre!.y).toBeLessThanOrEqual(16);
+  expect(header!.x + header!.width - copy!.x - copy!.width).toBeLessThanOrEqual(16);
+});
+
+test("mobile documentation navigation opens in a drawer", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "mobile-only navigation contract");
+  await page.goto("/kit/1.0.2/installation");
+  await expect(page.getByRole("button", { name: "Open documentation navigation" })).toBeVisible();
+  await expect(page.locator(".docs-layout > .left")).toBeHidden();
+  await page.getByRole("button", { name: "Open documentation navigation" }).click();
+  const drawer = page.getByRole("dialog", { name: "Documentation navigation" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByLabel("Product version")).toContainText("Kit v1.0.2");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+});

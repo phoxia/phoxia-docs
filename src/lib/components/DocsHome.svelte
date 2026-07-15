@@ -1,5 +1,6 @@
 <script lang="ts">
   import DocsNav from "./DocsNav.svelte";
+  import DocsDrawer from "./DocsDrawer.svelte";
   import { docsHref, listDocuments, type Locale, type ProductDocs, type ProductVersion } from "$lib/content/products";
   let { product, release, locale: requestedLocale = "en" } = $props<{ product: ProductDocs; release: ProductVersion; locale?: Locale }>();
   const locale: Locale = $derived(requestedLocale);
@@ -11,6 +12,7 @@
 </script>
 
 <svelte:head><title>Phoxia • {product.navName}</title><meta name="description" content={copy.lead} /></svelte:head>
+<div class="mobile-nav"><DocsDrawer {product} version={release.version} {locale} /></div>
 <div class="layout">
   <aside><DocsNav {product} version={release.version} {locale} /></aside>
   <main id="main-content">
@@ -23,4 +25,5 @@
 
 <style>
   .layout{display:grid;grid-template-columns:258px minmax(0,820px);max-width:1080px;margin:auto}.layout>aside{position:sticky;top:59px;align-self:start;max-height:calc(100vh - 59px);overflow:auto;border-right:1px solid var(--border)}main{min-width:0;padding:48px clamp(24px,6vw,72px) 90px}.crumb{color:var(--muted);font:12px "JetBrains Mono",monospace;margin:0 0 16px}h1{font-size:clamp(36px,5vw,52px);line-height:1.06;letter-spacing:-.026em;margin:0 0 14px}.lead{color:var(--muted);font-size:17px;margin:0 0 30px}.path{background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;padding:22px;margin-bottom:34px}.path header{display:flex;justify-content:space-between;align-items:center}.path h2{margin:0;font-size:16px}.path header span{color:var(--muted);font:11px "JetBrains Mono",monospace}ol{list-style:none;margin:16px 0 0;padding:0}li a{display:flex;align-items:center;gap:14px;color:var(--text);text-decoration:none;padding:9px 10px;border-radius:10px}li a:hover{background:var(--surface2)}li b{display:grid;place-items:center;width:27px;height:27px;border:2px solid var(--amber);border-radius:50%;color:var(--amber);font:600 12px "JetBrains Mono",monospace}li i{margin-left:auto;color:var(--muted)}main>h2{font-size:16px}.browse{display:grid;grid-template-columns:1fr 1fr;gap:12px}.browse a{display:flex;flex-direction:column;gap:5px;padding:15px;color:var(--text);text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:12px}.browse a:hover{border-color:var(--border-strong)}.browse strong{font-size:14px}.browse span{color:var(--muted);font-size:12.5px}@media(max-width:720px){.layout{display:block}.layout>aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--border)}.browse{grid-template-columns:1fr}main{padding-top:32px}}
+  .mobile-nav{display:none}@media(max-width:720px){.mobile-nav{display:block;padding:12px 20px;border-bottom:1px solid var(--border)}.layout>aside{display:none}}
 </style>
