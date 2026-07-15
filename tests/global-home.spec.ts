@@ -135,3 +135,17 @@ test("getting started is a real localized route", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Começando com a Phoxia");
   await expect(page.getByRole("link", { name: /Começar com o Phoxia Kit/ })).toHaveAttribute("href", "/pt-BR/kit");
 });
+
+test("search and utility controls fit the narrowest supported viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  await expect(page.locator('dialog[aria-label="Search documentation"]')).toHaveAttribute("data-ready", "true");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Search documentation" });
+  const box = await dialog.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const shortButtons = await dialog.locator("button").evaluateAll((buttons) => buttons.filter((button) => { const box = button.getBoundingClientRect(); return box.width && box.height < 44; }).map((button) => button.textContent));
+  expect(shortButtons).toEqual([]);
+});

@@ -1,11 +1,15 @@
 # Design backlog
 
-The implemented screens follow the approved visual references. These two areas remain explicit design tasks and must not be visually invented before their references are approved.
+The local public search, stacked product/version context, article feedback, reachable empty/error states and final responsive audit were delivered on 2026-07-15.
 
-## TODO: Search, version, language and feedback
+## TODO: Approve evolved visual captures
 
-Apply the future Prompt 11 visual contract to documentation search, product-version context, language behavior and feedback states. Preserve English as canonical, explicit pt-BR fallback, keyboard operation and truthful availability.
+Review the temporary capture set recorded in `design/VISUAL-CONTRACT.md`. Promote only explicitly approved files to `design/screenshots/`; do not replace the 2026-07-14 baselines merely to match the new implementation.
 
-## TODO: Final responsive and accessibility audit
+## TODO: Federated and remote search states
 
-Apply the future Prompt 12 visual contract and audit every route at desktop, tablet and mobile widths. Cover focus order, target sizes, contrast, reduced motion, overflow, loading, empty, error and unavailable states.
+Keep search local while this repository is the complete public source. Federated results, remote availability, request failure, offline cache and stale-index states remain deferred until a real service and approved product contract exist.
+
+## TODO: Publish reviewed public RFC content
+
+The public catalog and routes are ready but intentionally empty. Adding an RFC requires independently authored public source and explicit maintainer approval; unpublished metadata must remain absent.

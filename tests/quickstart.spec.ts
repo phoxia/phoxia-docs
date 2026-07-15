@@ -79,3 +79,10 @@ test("Portuguese Quick Start translates controls without changing the real comma
   await expect(page.getByRole("button", { name: "Redefinir plano" })).toBeVisible();
   await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init");
 });
+
+test("narrow Quick Start controls remain reachable without sticky overlap", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/kit/quickstart");
+  await expect(page.locator(".plan")).toHaveCSS("position", "static");
+  for (const button of await page.locator(".experience button").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});

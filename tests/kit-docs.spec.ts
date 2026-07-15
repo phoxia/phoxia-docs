@@ -165,3 +165,20 @@ test("archived product versions expose a stable-version action", async ({ page }
   await expect(notice).toContainText("archived", { ignoreCase: true });
   await expect(notice.getByRole("link", { name: /v1\.0\.2/ })).toHaveAttribute("href", "/kit/1.0.2/installation");
 });
+
+test("documentation shell follows the desktop, tablet and mobile layout contract", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/kit/1.0.2/installation");
+  expect((await page.locator(".docs-layout > .left").boundingBox())?.width).toBeCloseTo(258, 0);
+  await expect(page.locator(".docs-layout > .right")).toBeVisible();
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.locator(".docs-layout > .right")).toBeHidden();
+  await expect(page.locator(".docs-layout > .left")).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".docs-layout > .left")).toBeHidden();
+  await page.getByRole("button", { name: "Open documentation navigation" }).click();
+  const drawer = page.getByRole("dialog", { name: "Documentation navigation" });
+  await expect(drawer.locator(".context-selectors details")).toHaveCount(2);
+});
