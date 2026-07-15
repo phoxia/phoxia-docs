@@ -117,7 +117,9 @@ The same translation-object rule applies to the global home, Quick Start, RFC pl
 
 ## Failure handling
 
-Unknown products, versions and articles return the existing localized 404 behavior. Invalid catalog entries fail validation during tests and builds. Missing source files fail the build. A missing target article during version switching opens the target overview and explains the availability difference.
+Unknown products, versions, articles and unmatched paths render one shared localized 404 surface. It keeps the normal Phoxia Docs header and centers `404`, a short explanation and one primary CTA. English uses `Back to home` linking to `/`; Brazilian Portuguese uses `Voltar para o início` linking to `/pt-BR`. The static adapter generates `404.html` so the deployment host can serve the same design for paths that were never prerendered.
+
+The root error surface also uses a short localized generic message for non-404 failures rather than incorrectly labeling every error as a missing page. Invalid catalog entries fail validation during tests and builds. Missing source files fail the build. A missing target article during version switching opens the target overview and explains the availability difference.
 
 Clipboard denial selects the code and announces the manual copy action. Blocked theme storage continues to use the system theme without preventing navigation.
 
@@ -144,6 +146,8 @@ Browser coverage validates:
 - product, version, locale and article preservation
 - Changelog-to-Docs links preserving release version and locale
 - one derived Changelog `latest` badge per product
+- localized 404 copy and home CTA for English and Brazilian Portuguese paths
+- generated static `404.html`
 - the exact compact language options
 - grouped navigation and mobile drawers
 - code beginning on its first line

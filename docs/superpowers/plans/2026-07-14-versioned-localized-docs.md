@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Publish immutable English and Brazilian Portuguese documentation for Kit 1.0.0, 1.0.1, 1.0.2 and Auditlog 0.1.0 with canonical versioned URLs, reference-matched reading surfaces and locale-preserving Changelog links.
+**Goal:** Publish immutable English and Brazilian Portuguese documentation for Kit 1.0.0, 1.0.1, 1.0.2 and Auditlog 0.1.0 with canonical versioned URLs, reference-matched reading and error surfaces, and locale-preserving Changelog links.
 
-**Architecture:** A typed product catalog maps released versions to immutable document revisions whose `translations` objects reference Markdown sources. SvelteKit prerenders semver-matched product/version routes, while unversioned and `/latest` aliases redirect to the latest published version. The existing safe Markdown renderer gains a small set of GitHub-style callouts and labeled fenced-code blocks; no Markdown dependency or i18n framework is added.
+**Architecture:** A typed product catalog maps released versions to immutable document revisions whose `translations` objects reference Markdown sources. SvelteKit prerenders semver-matched product/version routes, while unversioned and `/latest` aliases redirect to the latest published version and the static adapter emits the shared localized 404 fallback. The existing safe Markdown renderer gains a small set of GitHub-style callouts and labeled fenced-code blocks; no Markdown dependency or i18n framework is added.
 
 **Tech Stack:** Svelte 5, SvelteKit 2, TypeScript 5, Node test runner, Playwright, native CSS, existing `lucide-svelte` and `@phoxia/lux`.
 
@@ -41,6 +41,8 @@
 - `src/lib/components/RfcComingSoon.svelte`: localized RFC coming-soon page from one translation object.
 - `src/routes/[product]/[version=semver]/**`: English versioned product routes.
 - `src/routes/pt-BR/[product]/[version=semver]/**`: Portuguese versioned product routes.
+- `src/routes/+error.svelte`: shared localized 404 and generic error surface.
+- `svelte.config.js`: emit `build/404.html` for unmatched static paths.
 - `content/<product>/revisions/<revision>/<locale>/*.md`: immutable localized Markdown revisions.
 - `design/references/` and `design/screenshots/`: approved references and rendered comparison artifacts.
 - `docs/records/FEAT-0002-versioned-localized-documentation.md`: durable capability record.
@@ -854,3 +856,131 @@ cd ../phoxia-changelog && npm run verify
 ```
 
 Expected: both PASS. Confirm `git status --short` in Docs shows only the user's pre-existing `package.json` change and Changelog has no remaining untracked Auditlog release record.
+
+### Task 10: Localized Static 404 Page
+
+**Files:**
+- Create: `src/routes/+error.svelte`
+- Modify: `svelte.config.js`
+- Modify: `tests/public-boundary.spec.ts`
+- Modify: `docs/records/FEAT-0002-versioned-localized-documentation.md`
+- Modify: `CHANGELOG.md`
+
+**Interfaces:**
+- Consumes: SvelteKit's reactive `page.status` and `page.url.pathname` from `$app/state`.
+- Produces: one localized root error surface and the adapter-generated `build/404.html` fallback.
+
+- [ ] **Step 1: Add failing English, Portuguese and build-artifact tests**
+
+```ts
+test("unmatched paths use the localized documentation 404", async ({ page }) => {
+  await page.goto("/missing-documentation-page");
+  await expect(page).toHaveTitle("Phoxia • Page not found");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  await expect(page.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
+
+  await page.goto("/pt-BR/pagina-de-documentacao-ausente");
+  await expect(page).toHaveTitle("Phoxia • Página não encontrada");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Página não encontrada");
+  await expect(page.getByRole("link", { name: "Voltar para o início" })).toHaveAttribute("href", "/pt-BR");
+});
+```
+
+Add the filesystem import and one Playwright test to `tests/public-boundary.spec.ts`:
+
+```ts
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+test("static build contains the deployment 404 fallback", () => {
+  expect(existsSync(resolve("build/404.html"))).toBe(true);
+});
+```
+
+- [ ] **Step 2: Confirm the default Vite 404 and missing artifact fail**
+
+Run: `npm run build && npx playwright test tests/public-boundary.spec.ts --project=desktop`
+
+Expected: FAIL because `build/404.html` and the localized headings do not exist.
+
+- [ ] **Step 3: Add the single native SvelteKit error surface**
+
+Create `src/routes/+error.svelte`:
+
+```svelte
+<script lang="ts">
+  import { page } from "$app/state";
+
+  const translations = {
+    en: {
+      notFoundTitle: "Page not found",
+      notFoundBody: "The page you were looking for does not exist or may have moved.",
+      errorTitle: "Something went wrong",
+      errorBody: "We could not load this page. Please return home and try again.",
+      cta: "Back to home"
+    },
+    "pt-BR": {
+      notFoundTitle: "Página não encontrada",
+      notFoundBody: "A página que você procurou não existe ou pode ter sido movida.",
+      errorTitle: "Algo deu errado",
+      errorBody: "Não foi possível carregar esta página. Volte ao início e tente novamente.",
+      cta: "Voltar para o início"
+    }
+  } as const;
+
+  const locale = $derived(page.url.pathname === "/pt-BR" || page.url.pathname.startsWith("/pt-BR/") ? "pt-BR" : "en");
+  const copy = $derived(translations[locale]);
+  const title = $derived(page.status === 404 ? copy.notFoundTitle : copy.errorTitle);
+  const body = $derived(page.status === 404 ? copy.notFoundBody : copy.errorBody);
+  const home = $derived(locale === "pt-BR" ? "/pt-BR" : "/");
+</script>
+
+<svelte:head><title>Phoxia • {title}</title></svelte:head>
+
+<main class="error-page">
+  <div>
+    <p class="status">{page.status}</p>
+    <h1>{title}</h1>
+    <p class="message">{body}</p>
+    <a href={home}>{copy.cta}</a>
+  </div>
+</main>
+
+<style>
+  .error-page{min-height:calc(100svh - 59px);display:grid;place-items:center;padding:48px 24px;text-align:center}
+  .error-page>div{max-width:520px}
+  .status{margin:0 0 12px;color:var(--amber);font:600 13px "JetBrains Mono",monospace;letter-spacing:.12em}
+  h1{margin:0;font-size:clamp(34px,7vw,56px);line-height:1.05;letter-spacing:-.03em}
+  .message{margin:18px auto 28px;color:var(--muted);font-size:16px;line-height:1.65}
+  a{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 18px;border:1px solid var(--amber);border-radius:9px;background:var(--amber);color:#080914;font-weight:700;text-decoration:none}
+  a:hover{filter:brightness(1.08)}
+  a:focus-visible{outline:3px solid color-mix(in srgb,var(--amber) 45%,transparent);outline-offset:3px}
+</style>
+```
+
+Do not create a separate error component, illustration or animation. The root layout already supplies the header and theme.
+
+- [ ] **Step 4: Generate the deployment fallback with the installed adapter**
+
+Change only the existing adapter call:
+
+```js
+adapter({ pages: "build", assets: "build", fallback: "404.html", strict: true })
+```
+
+The fallback is for unmatched deployment paths; released documentation pages remain prerendered and covered by the route tests.
+
+- [ ] **Step 5: Record and verify the 404 behavior**
+
+Add the localized copy, locale-aware CTA and static fallback behavior to `FEAT-0002`. Add an Unreleased Docs changelog entry for the new error surface.
+
+Run: `npm run verify`
+
+Expected: all Node tests, Svelte checks, static build validation and Playwright projects PASS; `build/404.html` exists.
+
+- [ ] **Step 6: Commit the isolated 404 change**
+
+```bash
+git add src/routes/+error.svelte svelte.config.js tests/public-boundary.spec.ts docs/records/FEAT-0002-versioned-localized-documentation.md CHANGELOG.md
+git commit -m "feat(docs): add localized 404 page"
+```
