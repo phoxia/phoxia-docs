@@ -16,6 +16,7 @@ test("Quick Start is a truthful read-only ten-step plan", async ({ page }) => {
 
 test("documented choices update only supported flags and reset", async ({ page }) => {
   await page.goto("/kit/quickstart");
+  await page.getByRole("button", { name: "Customize" }).click();
   const plan = page.locator(".plan");
   const planWidth = (await plan.boundingBox())!.width;
   await page.getByRole("button", { name: "Codex only" }).click();
@@ -28,6 +29,16 @@ test("documented choices update only supported flags and reset", async ({ page }
   expect((await plan.boundingBox())!.width).toBeCloseTo(planWidth, 0);
   await page.getByRole("button", { name: "Reset plan" }).click();
   await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init");
+});
+
+test("recommended and customize share one truthful command plan", async ({ page }) => {
+  await page.goto("/kit/1.0.2/quick-start");
+  await expect(page.getByRole("button", { name: "Recommended" })).toHaveAttribute("aria-pressed", "true");
+  const impact = page.locator(".impact-review");
+  for (const label of ["Create", "Update", "Preserve", "Remove", "Backup"]) await expect(impact).toContainText(label);
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByRole("button", { name: "Codex only" }).click();
+  await expect(page.locator(".command code")).toContainText("--targets codex");
 });
 
 test("clipboard failure selects the command without claiming it was copied", async ({ page }) => {
@@ -63,6 +74,7 @@ test("mobile plan and summary flow vertically", async ({ page }, testInfo) => {
 test("Portuguese Quick Start translates controls without changing the real command", async ({ page }) => {
   await page.goto("/pt-BR/kit/1.0.2/quick-start");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Planeje a configuração do Phoxia DevKit");
+  await page.getByRole("button", { name: "Personalizar" }).click();
   await expect(page.getByRole("button", { name: "Somente Codex" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Redefinir plano" })).toBeVisible();
   await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init");
