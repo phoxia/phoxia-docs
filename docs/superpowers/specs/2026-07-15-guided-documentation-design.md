@@ -55,7 +55,7 @@ Shared Documentation becomes a two-by-two directory of equal cards:
 
 All four are real links. Contributing is based on the repository's public `CONTRIBUTING.md`. Support distinguishes normal documentation issues from private security reporting and does not invent an SLA.
 
-Recent Activity initially shows the three newest real catalog releases. A native `details` control labeled `Show all` or `Mostrar tudo` reveals the remaining entries inline. It does not add a route, client state or backend.
+Recent Activity shows the four newest real catalog releases. `Show all` or `Mostrar tudo` opens a localized activity index, styled consistently with the public RFC index, that lists the complete catalog history without a backend.
 
 ## Getting Started and icons
 
@@ -132,7 +132,7 @@ The current UI and editorial improvements remain a Docs Feature Record evolution
 ## Verification
 
 - Unit coverage validates safe relative and fragment links while rejecting unsafe schemes.
-- Playwright covers centered desktop search, compact mobile search, real Shared Documentation links, recent-activity disclosure, aligned badges and Quick Start return/fallback behavior.
+- Playwright covers centered desktop search, compact mobile search, real Shared Documentation links, the localized activity index, aligned badges and Quick Start return/fallback behavior.
 - Article tests assert Skills, Workflow and Governance orientation plus their Reference links in both locales.
 - Visual captures use the existing desktop, tablet and mobile contracts. Approved baselines are not replaced merely to make tests pass.
 - Final verification uses `npm run verify` and `git diff --check`.
@@ -142,4 +142,3 @@ The current UI and editorial improvements remain a Docs Feature Record evolution
 Existing product, version, locale and article URLs remain valid. No dependency, backend, analytics, CMS or remote search service is added. The repository remains public AGPL-3.0-only; no specialist licensing change applies.
 
 No tag, publish or deployment belongs to this work. If the compatible user-facing feature is released from the current pre-1.0 Docs package, release analysis would normally recommend a minor version, subject to human approval and the independent changelog workflow.
-

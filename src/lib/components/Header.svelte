@@ -62,8 +62,8 @@
       <img src={luxHappy} alt="Lux" width="26" height="26" />
       <strong>Phoxia Docs</strong><span class="domain">docs.phoxia.org</span>
     </a>
+    <button class="search-trigger" aria-label={isPtBR ? "Buscar na documentação Phoxia" : "Search in Phoxia Docs"} data-search-open><Search size={16} aria-hidden="true" /><span>{isPtBR ? "Buscar na documentação Phoxia" : "Search in Phoxia Docs"}</span><kbd>⌘K</kbd></button>
     <nav aria-label="Utility navigation">
-      <button class="search-trigger" aria-label={isPtBR ? "Buscar documentação" : "Search documentation"} data-search-open><Search size={15} /><span>{isPtBR ? "Buscar" : "Search"}</span><kbd>⌘K</kbd></button>
       <div class="menu">
         <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">{locale === "pt-BR" ? "PT-BR" : "EN"}</span><ChevronDown size={12} /></button>
         {#if languageOpen}<div class="popover language"><a class:selected={locale === "en"} aria-current={locale === "en" ? "page" : undefined} href={englishPath}>English</a><a class:selected={locale === "pt-BR"} aria-current={locale === "pt-BR" ? "page" : undefined} href={portuguesePath}>Português</a></div>{/if}
@@ -81,14 +81,14 @@
 
 <style>
   header { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--border); }
-  .bar { padding: 12px clamp(20px,4vw,44px); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bar { padding: 10px clamp(20px,4vw,44px); display: grid; grid-template-columns: minmax(0,1fr) minmax(440px,520px) minmax(0,1fr); align-items: center; gap: 18px; }
   .brand, nav, button, .github { display: flex; align-items: center; }
   .brand { gap: 10px; color: var(--text); text-decoration: none; font-size: 15px; letter-spacing: -.01em; }
   .domain { font: 11px "JetBrains Mono", monospace; color: var(--muted); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; }
-  nav { gap: 8px; }
+  nav { gap: 8px; justify-self: end; }
   .menu { position: relative; }
   button, .github { gap: 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; padding: 6px 9px; border-radius: 9px; cursor: pointer; text-decoration: none; }
-  .search-trigger kbd{font:9px "JetBrains Mono",monospace;color:var(--muted)}
+  .search-trigger{width:100%;min-height:40px;justify-content:flex-start;padding:8px 12px}.search-trigger kbd{margin-left:auto;font:9px "JetBrains Mono",monospace;color:var(--muted)}
   .github { color: var(--text); font-size: 13px; padding-inline: 11px; }
   button:hover, .github:hover { color: var(--text); border-color: var(--border-strong); }
   .accent { color: var(--amber); font: 12px "JetBrains Mono", monospace; }
@@ -99,5 +99,6 @@
   .language { width: max-content; min-width: 126px; }
   .themes { width: 150px; }
   .themes button { justify-content: flex-start; }
-  @media (max-width: 700px) { .domain, .github, .search-trigger span, .search-trigger kbd { display: none; } .bar { padding-inline: 20px; } }
+  @media (max-width: 900px) { .bar{grid-template-columns:minmax(0,1fr) minmax(260px,380px) auto}.domain,.github{display:none} }
+  @media (max-width: 700px) { .bar{display:flex;padding-inline:20px}.brand{margin-right:auto}.search-trigger{width:44px;min-height:44px;justify-content:center;padding:0}.search-trigger span,.search-trigger kbd{display:none} }
 </style>

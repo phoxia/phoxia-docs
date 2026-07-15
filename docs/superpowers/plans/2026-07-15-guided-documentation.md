@@ -4,7 +4,7 @@
 
 **Goal:** Make Phoxia Docs easy to scan and follow by centering search, completing shared navigation, clarifying Skills, Workflows and Governance, and linking orientation pages to exact Reference sections.
 
-**Architecture:** Extend the existing static SvelteKit application, constrained Markdown renderer and versioned local content catalog. Reuse `lucide-svelte`, native `details`, current route patterns and existing Reference pages; do not add a content framework, backend, analytics or dependency.
+**Architecture:** Extend the existing static SvelteKit application, constrained Markdown renderer and versioned local content catalog. Reuse `lucide-svelte`, current route patterns and existing Reference pages; do not add a content framework, backend, analytics or dependency.
 
 **Tech Stack:** Svelte 5.56, SvelteKit 2.69, TypeScript 5.8, native HTML/CSS, Node test runner and Playwright 1.61.
 
@@ -29,11 +29,13 @@
 - `src/lib/content/products.ts`: latest-only guided article revisions while archived manifests keep their original sources.
 - `src/lib/components/Header.svelte`: centered desktop search and compact mobile search.
 - `src/lib/components/GlobalHome.svelte`: product badges, shared documentation directory and progressive recent activity.
+- `src/lib/components/ActivityIndex.svelte`: complete localized release-documentation history.
 - `src/lib/components/GettingStarted.svelte`: Lucide product and principle icons.
 - `src/lib/components/SharedGuide.svelte`: one localized shell for Contributing and Support.
 - `src/lib/components/QuickStart.svelte`: same-origin return link with a versioned fallback.
 - `src/lib/i18n/translations.ts`: localized interface labels.
 - `src/routes/{contributing,support}/+page.svelte` and localized counterparts: public shared-documentation routes.
+- `src/routes/activity/+page.svelte` and its localized counterpart: full Recent Activity index.
 - `content/kit/revisions/1.0.2/{en,pt-BR}/*.md`: guided latest Kit content.
 - `tests/*.spec.ts` and `src/lib/content/*.test.ts`: regression coverage.
 - `docs/records/FEAT-0003-public-docs-discovery-and-rfcs.md`: append-only capability update.
@@ -114,7 +116,7 @@ git commit -m "feat(docs): allow safe internal article links"
 
 **Interfaces:**
 - Consumes: existing `data-search-open`, `products`, `docsHref`, translations and Lucide icons.
-- Produces: one primary header search, centered product badges, four real shared links and native recent-activity disclosure.
+- Produces: one primary header search, centered product badges, four real shared links, four recent entries and a complete activity index.
 
 - [ ] **Step 1: Write the home and header behavior tests**
 
@@ -127,8 +129,8 @@ await expect(page.locator("main [data-search-open]")).toHaveCount(0);
 await expect(page.getByRole("link", { name: /Contributing/ })).toHaveAttribute("href", "/contributing");
 await expect(page.getByRole("link", { name: /Support and troubleshooting/ })).toHaveAttribute("href", "/support");
 await expect(page.getByRole("link", { name: /Public RFCs/ })).toHaveAttribute("href", "/rfcs");
-await expect(page.locator(".activity > .activity-item")).toHaveCount(3);
-await expect(page.getByText("Show all", { exact: true })).toBeVisible();
+await expect(page.locator(".activity > .activity-item")).toHaveCount(4);
+await expect(page.getByRole("link", { name: "Show all" })).toHaveAttribute("href", "/activity");
 ```
 
 Add:
@@ -146,11 +148,11 @@ test("desktop search is centered and product badges center their labels", async 
   }
 });
 
-test("recent activity reveals older real releases without navigation", async ({ page }) => {
+test("recent activity links to a complete localized activity index", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Show all", { exact: true }).click();
-  await expect(page.locator(".activity .activity-item")).toHaveCount(4);
-  await expect(page.locator(".activity")).toContainText("Auditlog v0.1.0");
+  await page.getByRole("link", { name: "Show all" }).click();
+  await expect(page).toHaveURL(/\/activity$/);
+  await expect(page.locator(".activity-list .activity-item")).toHaveCount(4);
 });
 ```
 
@@ -192,7 +194,9 @@ In `GlobalHome.svelte`:
 - import `BookOpen`, `FileText`, `GitPullRequest` and `LifeBuoy` from `lucide-svelte/icons/*`;
 - remove the hero search button and its helper text;
 - render four shared links with icon, title and short description;
-- render `activity.slice(0, 3)` directly and `activity.slice(3)` inside `<details>`;
+- render `activity.slice(0, 4)` on the home;
+- link `Show all` to `/activity` or `/pt-BR/activity`;
+- render the complete sorted catalog in `ActivityIndex.svelte` using the same directory hierarchy as the RFC index;
 - use `aria-hidden="true"` on decorative icons.
 
 Use these destinations:
@@ -212,7 +216,7 @@ Add localized `*Help`, `showAll` and `hide` strings to `translations.ts`. Style 
 .product-title span{display:inline-flex;align-items:center;justify-content:center;min-height:22px;line-height:1;padding:0 8px}
 ```
 
-Use native `<details>` and `<summary>` for activity. Do not add Svelte state.
+Do not add client state, pagination or a backend for activity.
 
 - [ ] **Step 5: Verify desktop and narrow home contracts**
 
@@ -764,7 +768,7 @@ Append, without rewriting existing sections:
 ```markdown
 ## Guided navigation amendment
 
-The global header makes documentation search the primary centered desktop action and preserves a compact accessible mobile trigger. Shared Documentation links to real Getting Started, RFC, Contributing and Support routes; Recent Activity uses native progressive disclosure.
+The global header makes documentation search the primary centered desktop action and preserves a compact accessible mobile trigger. Shared Documentation links to real Getting Started, RFC, Contributing and Support routes. Recent Activity shows four entries and links to a localized complete index.
 
 Latest Kit Skills, Workflow and Governance guidance now explains applicability, expected output and authority before linking to stable Reference sections. Archived Kit manifests keep their original article revisions. Safe article links remain limited to HTTPS, root-relative Docs paths and same-page fragments.
 
@@ -777,7 +781,7 @@ Record:
 
 - centered desktop search width and compact breakpoint;
 - equal Shared Documentation cards;
-- native recent-activity disclosure states;
+- recent-activity home and localized index states;
 - centered availability badges;
 - Quick Start back-link states;
 - Skills, Governance and Reference linking behavior;
@@ -795,7 +799,7 @@ Append this bullet under `CHANGELOG.md` → `Unreleased`:
 
 - [ ] **Step 4: Remove delivered items from the design backlog**
 
-Remove only items fully covered by tests and the visual contract: centered search, Shared Documentation links, activity disclosure, badge alignment, useful icons, Quick Start return path and guided Skills/Governance content. Keep RFC drafting, release work and approved-baseline promotion pending.
+Remove only items fully covered by tests and the visual contract: centered search, Shared Documentation links, activity index, badge alignment, useful icons, Quick Start return path and guided Skills/Governance content. Keep RFC drafting, release work and approved-baseline promotion pending.
 
 - [ ] **Step 5: Run the complete verification chain**
 

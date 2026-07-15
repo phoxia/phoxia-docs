@@ -23,23 +23,53 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Phoxia Auditlog/ })).toHaveAttribute("href", "/auditlog");
   await expect(page.locator("main")).not.toContainText(/Phoxia ID|Phoxia Archive/);
   await expect(page.getByLabel("Product version")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Search all documentation" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Search all documentation" }).locator("kbd")).toHaveText("⌘K");
+  const search = page.getByRole("button", { name: "Search in Phoxia Docs" });
+  await expect(search).toBeVisible();
+  await expect(search).toHaveAttribute("data-search-open", "");
+  await expect(search.locator("kbd")).toHaveText("⌘K");
+  await expect(page.locator("main [data-search-open]")).toHaveCount(0);
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await expect(page.getByText(/RFC \d+/)).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Shared documentation" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Getting started with Phoxia" })).toHaveAttribute("href", "/getting-started");
-  await expect(page.locator(".activity .activity-item")).toHaveCount(4);
+  await expect(page.getByRole("link", { name: /Contributing/ })).toHaveAttribute("href", "/contributing");
+  await expect(page.getByRole("link", { name: /Support and troubleshooting/ })).toHaveAttribute("href", "/support");
+  await expect(page.getByRole("link", { name: /Public RFCs/ })).toHaveAttribute("href", "/rfcs");
+  await expect(page.locator(".activity > .activity-item")).toHaveCount(4);
+  await expect(page.getByText("Show all", { exact: true })).toBeVisible();
   await expect(page.locator(".activity")).toContainText("Kit v1.0.2");
-  await expect(page.locator(".activity")).toContainText("Auditlog v0.1.0");
 });
 
 test("global home exposes the search trigger and lists only catalog products as available", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Search all documentation" })).toHaveAttribute("data-search-open", "");
+  await expect(page.getByRole("button", { name: "Search in Phoxia Docs" })).toHaveAttribute("data-search-open", "");
   await expect(page.locator(".product:not(.planned)")).toHaveCount(2);
+});
+
+test("desktop search is centered and product badges center their labels", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const box = await page.getByRole("button", { name: "Search in Phoxia Docs" }).boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(440);
+  expect(Math.abs(box!.x + box!.width / 2 - 720)).toBeLessThanOrEqual(2);
+  for (const badge of await page.locator(".product-title span").all()) {
+    await expect(badge).toHaveCSS("display", "flex");
+    await expect(badge).toHaveCSS("align-items", "center");
+  }
+});
+
+test("recent activity links to a complete localized activity index", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Show all" })).toHaveAttribute("href", "/activity");
+  await page.getByRole("link", { name: "Show all" }).click();
+  await expect(page).toHaveURL(/\/activity$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Recent activity");
+  await expect(page.locator(".activity-list .activity-item")).toHaveCount(4);
+  await expect(page.locator(".activity-list")).toContainText("Auditlog v0.1.0");
+  await page.goto("/pt-BR");
+  await expect(page.getByRole("link", { name: "Mostrar tudo" })).toHaveAttribute("href", "/pt-BR/activity");
 });
 
 test("search opens from keyboard and navigates public results", async ({ page }) => {
@@ -134,6 +164,28 @@ test("getting started is a real localized route", async ({ page }) => {
   await page.goto("/pt-BR/getting-started");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Começando com a Phoxia");
   await expect(page.getByRole("link", { name: /Começar com o Phoxia Kit/ })).toHaveAttribute("href", "/pt-BR/kit");
+});
+
+test("shared guides are localized public routes", async ({ page }) => {
+  for (const [path, heading] of [
+    ["/contributing", "Contributing to Phoxia Docs"],
+    ["/support", "Support and troubleshooting"],
+    ["/pt-BR/contributing", "Como contribuir com a Phoxia Docs"],
+    ["/pt-BR/support", "Suporte e solução de problemas"]
+  ] as const) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+  }
+  await page.goto("/support");
+  await expect(page.getByRole("link", { name: /private vulnerability reporting/i })).toHaveAttribute("href", /security\/advisories/);
+});
+
+test("getting started uses labeled product choices and decorative Lucide icons", async ({ page }) => {
+  await page.goto("/getting-started");
+  await expect(page.locator(".choices svg")).toHaveCount(2);
+  await expect(page.locator(".principles svg")).toHaveCount(3);
+  await expect(page.locator("main svg[aria-hidden='true']")).toHaveCount(5);
 });
 
 test("search and utility controls fit the narrowest supported viewport", async ({ page }) => {
