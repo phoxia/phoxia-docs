@@ -1,8 +1,9 @@
 <script lang="ts">
   import luxExplaining from "@phoxia/lux/assets/lux/lux-explaining.svg?url";
+  import { onMount } from "svelte";
   import { buildCommand, type Mode, type Profile, type QuickStartOptions, type Target } from "$lib/quickstart/options";
   import { translations } from "$lib/i18n/translations";
-  import type { Locale } from "$lib/content/products";
+  import { docsHref, type Locale } from "$lib/content/products";
   let { version, locale: requestedLocale = "en" } = $props<{ version: string; locale?: Locale }>();
   const locale: Locale = $derived(requestedLocale);
   const copy = $derived(translations[locale].quickStart);
@@ -10,6 +11,8 @@
   let experience = $state<"recommended"|"customize">("recommended");
   let copyState = $state<"idle"|"copied"|"selected">("idle");
   let status = $state("");
+  let referrerHref = $state<string>();
+  const backHref = $derived(referrerHref ?? docsHref("kit", version, "", locale));
   const command = $derived(buildCommand(options));
   const profiles: Profile[] = ["personal","work","phoxia","specialist"];
   const profileLabel = (value: Profile) => locale === "pt-BR" ? ({personal:"Pessoal",work:"Trabalho",phoxia:"Phoxia",specialist:"Especialista"}[value]) : value === "phoxia" ? "Phoxia" : value[0].toUpperCase()+value.slice(1);
@@ -17,10 +20,22 @@
   function reset(){options={};copyState="idle";status=""}
   function setExperience(value: "recommended"|"customize"){experience=value;if(value==="recommended")reset()}
   async function copyCommand(){try{await navigator.clipboard.writeText(command);copyState="copied";status=copy.commandCopied}catch{const code=document.querySelector<HTMLElement>(".command code");if(code){const range=document.createRange();range.selectNodeContents(code);getSelection()?.removeAllRanges();getSelection()?.addRange(range)}copyState="selected";status=copy.commandSelected}setTimeout(()=>{copyState="idle";status=""},1500)}
+  onMount(() => {
+    try {
+      const stored = sessionStorage.getItem("phoxia-docs-quickstart-return");
+      sessionStorage.removeItem("phoxia-docs-quickstart-return");
+      if (stored) { referrerHref = stored; return; }
+    } catch {}
+    if (document.referrer) {
+      const referrer = new URL(document.referrer);
+      if (referrer.origin === location.origin && referrer.pathname !== location.pathname) referrerHref = `${referrer.pathname}${referrer.search}${referrer.hash}`;
+    }
+  });
 </script>
 
 <svelte:head><title>Phoxia • Kit Quick Start</title><meta name="description" content={copy.lead} /></svelte:head>
 <main id="main-content" class="quickstart">
+  <a class="back" href={backHref}>← {locale === "pt-BR" ? "Voltar para a documentação do Kit" : "Back to Kit docs"}</a>
   <header class="intro"><div><p class="eyebrow"><i></i>{copy.eyebrow}<strong class="version">Kit v{version}</strong></p><h1>{copy.title}</h1><p>{copy.lead}</p></div><img src={luxExplaining} alt="Lux" /></header>
   <div class="experience" aria-label={locale === "pt-BR" ? "Modo de configuração" : "Setup mode"}><button aria-pressed={experience==="recommended"} onclick={()=>setExperience("recommended")}>{copy.recommended}</button><button aria-pressed={experience==="customize"} onclick={()=>setExperience("customize")}>{copy.customize}</button></div>
   <div class="quick-layout"><div class="steps">
@@ -38,6 +53,7 @@
 </main>
 
 <style>
+  .back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:18px;color:var(--muted);font-size:13px;text-decoration:none}.back:hover{color:var(--text)}.back:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
   .quickstart{max-width:1180px;margin:auto;padding:clamp(36px,6vw,64px) clamp(20px,4vw,44px) 90px}.intro{display:flex;justify-content:space-between;gap:24px;margin-bottom:24px}.intro>div{max-width:720px}.intro img{width:68px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font:12px "JetBrains Mono",monospace;border:1px solid var(--border);border-radius:999px;padding:5px 11px}.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--amber)}.version{color:var(--amber)}h1{font-size:clamp(34px,5vw,52px);line-height:1.06;letter-spacing:-.028em;margin:0 0 12px}.intro div>p:last-child,.step p,.readonly{color:var(--muted)}.experience{display:inline-flex;gap:4px;margin-bottom:28px;padding:4px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}.experience button{min-height:38px;padding:7px 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}.experience button[aria-pressed="true"]{background:var(--surface2);color:var(--text);box-shadow:0 1px 4px color-mix(in srgb,var(--text) 10%,transparent)}.quick-layout{display:flex;gap:40px;align-items:flex-start}.steps{flex:1;position:relative}.steps:before{content:"";position:absolute;left:15px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--amber),var(--violet))}.step{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px;padding-bottom:16px}.step>b{z-index:1;display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--amber);border-radius:50%;background:var(--bg);color:var(--amber);font:12px "JetBrains Mono",monospace}.step>div{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}.step small{float:right;color:var(--muted);font:10px "JetBrains Mono",monospace}.step h2{font-size:16px;margin:0 0 10px}.step p{font-size:13px}.selection{margin:0;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text)!important}.warning>div{border-color:color-mix(in srgb,var(--amber) 32%,var(--border));background:color-mix(in srgb,var(--amber) 6%,var(--surface))}.choices{display:flex;flex-wrap:wrap;gap:7px}.choices button,.reset,.command button{min-height:44px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);padding:8px 12px;cursor:pointer}.choices button[aria-pressed="true"]{border-color:var(--amber);background:var(--surface2)}.impact-review{display:grid;gap:7px;margin:14px 0 0}.impact-review div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px}.impact-review dt{color:var(--muted);font:11px "JetBrains Mono",monospace}.impact-review dd{margin:0;color:var(--text);font-size:12.5px}.plan{position:sticky;top:76px;min-width:0;flex:0 0 350px;background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;padding:18px;box-shadow:var(--shadow)}.plan h2{font-size:16px;margin:0 0 14px}.plan dl{display:grid;gap:8px}.plan dl div{display:flex;justify-content:space-between}.plan dt{color:var(--muted);font:11px "JetBrains Mono",monospace}.plan dd{margin:0}.command{display:flex;min-width:0;overflow:hidden;align-items:center;gap:8px;margin-top:16px;padding:8px;background:var(--bg);border:1px solid var(--border-strong);border-radius:10px}.command>span,.command button{flex:none}.command>span{color:var(--amber)}.command code{display:block;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:12px "JetBrains Mono",monospace}.readonly{font-size:11px}.reset{width:100%;background:transparent}.sr-status{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:900px){.quick-layout{flex-direction:column}.plan{position:static;box-sizing:border-box;order:2;width:100%;flex:auto}.steps{width:100%}}@media(max-width:560px){.intro img{width:48px}.choices{display:grid}.choices button{width:100%;text-align:left}.step>div{padding:14px}}
   .experience button{min-height:44px}
 </style>

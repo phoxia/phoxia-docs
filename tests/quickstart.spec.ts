@@ -86,3 +86,20 @@ test("narrow Quick Start controls remain reachable without sticky overlap", asyn
   await expect(page.locator(".plan")).toHaveCSS("position", "static");
   for (const button of await page.locator(".experience button").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
+
+test("Quick Start returns to the referring Docs page", async ({ page }, testInfo) => {
+  await page.goto("/kit/1.0.2/installation");
+  if (testInfo.project.name === "mobile") await page.getByRole("button", { name: "Open documentation navigation" }).click();
+  await page.getByRole("link", { name: "Quick Start", exact: true }).click();
+  const back = page.getByRole("link", { name: "Back to Kit docs" });
+  await expect(back).toHaveAttribute("href", "/kit/1.0.2/installation");
+  await back.click();
+  await expect(page).toHaveURL(/\/kit\/1\.0\.2\/installation$/);
+});
+
+test("direct Quick Start visits use the versioned Kit home fallback", async ({ page }) => {
+  await page.goto("/kit/1.0.0/quick-start");
+  await expect(page.getByRole("link", { name: "Back to Kit docs" })).toHaveAttribute("href", "/kit/1.0.0");
+  await page.goto("/pt-BR/kit/1.0.2/quick-start");
+  await expect(page.getByRole("link", { name: "Voltar para a documentação do Kit" })).toHaveAttribute("href", "/pt-BR/kit/1.0.2");
+});
