@@ -6,9 +6,9 @@
   const targetHref = (target: string) => docsHref(product.slug, target, active && getDocument(product.slug, target, active) ? active : "", locale);
 </script>
 
-<nav class="docs-nav" aria-label={`${product.navName} documentation`}>
+<nav class="docs-nav" aria-label={locale === "pt-BR" ? `Documentação do ${product.navName}` : `${product.navName} documentation`}>
   <details class="version-picker">
-    <summary aria-label="Product version"><i></i><span>{product.navName} <strong>v{version}</strong></span><b aria-hidden="true">⌄</b></summary>
+    <summary aria-label={locale === "pt-BR" ? "Versão do produto" : "Product version"}><i></i><span>{product.navName} <strong>v{version}</strong></span><b aria-hidden="true">⌄</b></summary>
     <div class="versions">
       {#each [...product.versions].reverse() as release}
         <a href={targetHref(release.version)} aria-label={`v${release.version}`} aria-current={release.version === version ? "page" : undefined}>v{release.version}{#if release.version === product.latestVersion}<small>latest</small>{/if}</a>

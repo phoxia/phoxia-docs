@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; }
+  .kd a:focus-visible, .kd button:focus-visible { outline:2px solid var(--amber); outline-offset:2px; border-radius:8px; }
+  [data-theme="dark"]{ --bg:#050508; --surface:#0d0d14; --surface2:#13131e; --border:rgba(240,238,230,0.09); --border-strong:rgba(240,238,230,0.16); --text:#f0eee6; --muted:#8a8780; --amber:#f59e0b; --violet:#8b5cf6; --code:#c9c6ba; --shadow:0 24px 60px -30px rgba(0,0,0,0.8); }
+  [data-theme="light"]{ --bg:#f0eee6; --surface:#ffffff; --surface2:#f6f4ec; --border:rgba(5,5,8,0.10); --border-strong:rgba(5,5,8,0.18); --text:#13131e; --muted:#6b6862; --amber:#b45309; --violet:#6d28d9; --code:#3a3730; --shadow:0 22px 50px -30px rgba(20,15,5,0.28); }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</helmet>
+
+<div class="kd" data-theme="{{ effectiveTheme }}" style="background:var(--bg); color:var(--text); font-family:'Geist','Inter',system-ui,sans-serif; min-height:100%; -webkit-font-smoothing:antialiased; line-height:1.55; position:relative;" onClick="{{ closeMenus }}">
+
+  <!-- translation fallback banner -->
+  <sc-if value="{{ showFallback }}">
+    <div style="background:color-mix(in srgb, var(--amber) 12%, var(--surface)); border-bottom:1px solid color-mix(in srgb, var(--amber) 28%, var(--border)); padding:9px {{ gutter }}; display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--text);">
+      <span aria-hidden="true" style="color:var(--amber);">⇄</span>
+      <span>This page is not translated to Português do Brasil yet, showing English.</span>
+    </div>
+  </sc-if>
+
+  <!-- header -->
+  <header style="position:sticky; top:0; z-index:40; backdrop-filter:blur(14px); background:color-mix(in srgb, var(--bg) 82%, transparent); border-bottom:1px solid var(--border);">
+    <div style="padding:11px {{ gutter }}; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+        <sc-if value="{{ showMenuBtn }}">
+          <button aria-label="Open documentation navigation" onClick="{{ openNav }}" style="display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:9px; cursor:pointer;">☰</button>
+        </sc-if>
+        <img src="assets/lux/lux-happy.svg" alt="Lux" width="24" height="24" style="display:block; width:24px; height:24px;">
+        <span style="font-weight:700; font-size:15px; letter-spacing:-0.01em;">Phoxia Docs</span>
+        <!-- product switcher -->
+        <div style="position:relative;" onClick="{{ stop }}">
+          <button aria-label="Switch product" onClick="{{ toggleProd }}" style="display:flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border-strong); color:var(--text); font-size:13px; font-weight:600; padding:5px 10px; border-radius:8px; cursor:pointer;">
+            <span style="width:6px; height:6px; border-radius:50%; background:var(--amber);"></span>Kit<span style="color:var(--muted); font-size:10px;">▾</span>
+          </button>
+          <sc-if value="{{ prodOpen }}">
+            <div style="position:absolute; left:0; top:calc(100% + 8px); width:250px; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow); padding:6px; z-index:60;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.05em; text-transform:uppercase; color:var(--muted); padding:6px 10px 4px;">Switch product</div>
+              <sc-for list="{{ prods }}" as="p" hint-placeholder-count="4">
+                <a href="#" style="display:flex; align-items:center; justify-content:space-between; gap:10px; text-decoration:none; background:{{ p.bg }}; color:var(--text); padding:8px 10px; border-radius:8px;" style-hover="background:var(--surface2)">
+                  <span style="display:flex; flex-direction:column;"><span style="font-size:13px; font-weight:{{ p.weight }};">{{ p.name }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted);">{{ p.url }}</span></span>
+                  <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:{{ p.tagColor }}; border:1px solid var(--border); padding:1px 6px; border-radius:999px;">{{ p.tag }}</span>
+                </a>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+      <nav style="display:flex; align-items:center; gap:8px;">
+        <sc-if value="{{ showSearch }}">
+          <button aria-label="Search Kit docs" style="display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-size:13px; padding:6px 11px; border-radius:9px; cursor:pointer; min-width:180px;" style-hover="border-color:var(--border-strong)"><span aria-hidden="true">⌕</span><span style="flex:1; text-align:left;">Search Kit docs</span><kbd style="font-family:'JetBrains Mono',monospace; font-size:10px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; padding:2px 5px;">⌘K</kbd></button>
+        </sc-if>
+        <!-- version selector -->
+        <div style="position:relative;" onClick="{{ stop }}">
+          <button aria-label="Kit version" onClick="{{ toggleVer }}" style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12px; padding:6px 9px; border-radius:9px; cursor:pointer;" style-hover="border-color:var(--border-strong)"><span style="color:var(--amber);">{{ version }}</span><span style="color:var(--muted); font-size:10px;">▾</span></button>
+          <sc-if value="{{ verOpen }}">
+            <div style="position:absolute; right:0; top:calc(100% + 8px); width:170px; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow); padding:6px; z-index:60;">
+              <sc-for list="{{ versions }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.pick }}" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; background:{{ v.bg }}; border:none; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12px; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer;"><span>{{ v.label }}</span><span style="font-size:9px; color:{{ v.tagColor }};">{{ v.tag }}</span></button></sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <div style="position:relative;" onClick="{{ stop }}">
+          <button aria-label="Language" onClick="{{ toggleLang }}" style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--muted); font-size:12.5px; padding:6px 9px; border-radius:9px; cursor:pointer;" style-hover="color:var(--text); border-color:var(--border-strong)"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber);">{{ langBadge }}</span><span style="font-size:10px;">▾</span></button>
+          <sc-if value="{{ langOpen }}">
+            <div style="position:absolute; right:0; top:calc(100% + 8px); width:220px; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow); padding:6px; z-index:60;">
+              <sc-for list="{{ langs }}" as="lang" hint-placeholder-count="2"><button onClick="{{ lang.pick }}" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:{{ lang.bg }}; border:none; color:var(--text); font-size:13px; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer;"><span style="font-weight:{{ lang.weight }};">{{ lang.native }}</span><span style="color:var(--muted); font-size:11px;">{{ lang.en }}</span></button></sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <div style="position:relative;" onClick="{{ stop }}">
+          <button aria-label="Theme" onClick="{{ toggleTheme }}" style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--muted); font-size:12.5px; padding:6px 9px; border-radius:9px; cursor:pointer;" style-hover="color:var(--text); border-color:var(--border-strong)"><span>{{ themeIcon }}</span><span style="font-size:10px;">▾</span></button>
+          <sc-if value="{{ themeOpen }}">
+            <div style="position:absolute; right:0; top:calc(100% + 8px); width:150px; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow); padding:6px; z-index:60;">
+              <sc-for list="{{ themes }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.pick }}" style="width:100%; display:flex; align-items:center; gap:9px; background:{{ t.bg }}; border:none; color:var(--text); font-size:13px; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer;"><span>{{ t.icon }}</span><span>{{ t.label }}</span></button></sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ showGh }}"><a href="#" style="display:inline-flex; align-items:center; gap:7px; background:transparent; border:1px solid var(--border); color:var(--text); font-size:13px; padding:6px 11px; border-radius:9px; text-decoration:none;" style-hover="border-color:var(--border-strong)">GitHub</a></sc-if>
+        <a href="#" style="display:inline-flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px; padding:6px 10px; border-radius:9px; text-decoration:none;" style-hover="color:var(--text)">↗ kit.phoxia.org</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- layout -->
+  <div style="display:flex; align-items:flex-start; max-width:1320px; margin:0 auto;">
+    <!-- LEFT NAV -->
+    <sc-if value="{{ showInlineNav }}">
+      <aside style="flex:0 0 258px; position:sticky; top:57px; align-self:flex-start; max-height:calc(100vh - 57px); overflow:auto; padding:24px 16px 40px 24px; border-right:1px solid var(--border);">
+        <div style="display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border);"><span style="width:6px; height:6px; border-radius:50%; background:var(--amber);"></span>Kit <span style="color:var(--amber);">{{ version }}</span></div>
+        <sc-for list="{{ nav }}" as="grp" hint-placeholder-count="6">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:{{ grp.color }}; margin-bottom:8px;">{{ grp.label }}</div>
+            <div style="display:flex; flex-direction:column; gap:1px;">
+              <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="4">
+                <a href="#" aria-current="{{ it.aria }}" style="display:block; text-decoration:none; font-size:13px; color:{{ it.color }}; background:{{ it.bg }}; border-left:2px solid {{ it.bar }}; padding:6px 12px; border-radius:0 7px 7px 0;" style-hover="background:var(--surface2)">{{ it.title }}</a>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </aside>
+    </sc-if>
+
+    <!-- MAIN: overview + beginner path -->
+    <main style="flex:1 1 auto; min-width:0; padding:{{ mainPad }}; max-width:820px; margin:0 auto;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin-bottom:16px;">Kit / Overview</div>
+      <h1 style="font-size:{{ h1Size }}; line-height:1.06; letter-spacing:-0.026em; font-weight:700; margin:0 0 12px;">Build with project context</h1>
+      <p style="font-size:{{ leadSize }}; color:var(--muted); max-width:64ch; margin:0 0 28px;">Phoxia Kit configures Claude Code and Codex with repository-specific context, safe workflows, project boundaries and verification. Follow the numbered path below, or jump straight to a topic in the navigation.</p>
+
+      <div style="background:var(--surface); border:1px solid var(--border-strong); border-radius:16px; padding:22px; margin-bottom:30px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
+          <h2 style="font-size:16px; font-weight:600; margin:0;">Beginner path</h2>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted);">7 steps</span>
+        </div>
+        <ol style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;">
+          <sc-for list="{{ path }}" as="st" hint-placeholder-count="7">
+            <li>
+              <a href="#" style="display:flex; gap:14px; align-items:center; text-decoration:none; color:var(--text); padding:11px 12px; border-radius:10px;" style-hover="background:var(--surface2)">
+                <span style="flex:0 0 auto; width:26px; height:26px; border-radius:50%; border:2px solid {{ st.color }}; color:{{ st.color }}; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;">{{ st.n }}</span>
+                <span style="font-size:14.5px; font-weight:500;">{{ st.label }}</span>
+                <span style="margin-left:auto; color:var(--muted); font-size:13px;">→</span>
+              </a>
+            </li>
+          </sc-for>
+        </ol>
+      </div>
+
+      <h2 style="font-size:16px; font-weight:600; margin:0 0 14px;">Browse the documentation</h2>
+      <div style="display:grid; grid-template-columns:{{ browseCols }}; gap:12px;">
+        <sc-for list="{{ nav }}" as="grp" hint-placeholder-count="6">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:16px 18px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:{{ grp.color }}; margin-bottom:9px;">{{ grp.label }}</div>
+            <p style="margin:0; color:var(--muted); font-size:13px;">{{ grp.summary }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </main>
+  </div>
+
+  <!-- Lux dock -->
+  <div style="position:absolute; right:18px; bottom:18px; z-index:45;">
+    <div style="display:flex; align-items:center; gap:11px; background:var(--surface); border:1px solid var(--border-strong); border-radius:14px; padding:10px 13px; box-shadow:var(--shadow); max-width:250px;">
+      <img src="assets/lux/lux-explaining.svg" alt="Lux, explaining" width="36" height="36" style="width:36px; height:36px; display:block;">
+      <span style="font-size:12px; color:var(--muted);">New here? Start with the beginner path.</span>
+    </div>
+  </div>
+
+  <!-- NAV DRAWER -->
+  <sc-if value="{{ navDrawer }}">
+    <div style="position:absolute; inset:0; z-index:70;">
+      <div onClick="{{ closeDrawer }}" style="position:absolute; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(2px);"></div>
+      <div style="position:absolute; left:0; top:0; bottom:0; width:min(320px,86%); background:var(--bg); border-right:1px solid var(--border-strong); box-shadow:var(--shadow); overflow:auto; padding:16px 16px 40px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:8px;"><span style="font-weight:700; font-size:15px;">Kit</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber); border:1px solid var(--border); padding:1px 6px; border-radius:5px;">{{ version }}</span></div>
+          <button aria-label="Close" onClick="{{ closeDrawer }}" style="background:var(--surface); border:1px solid var(--border); color:var(--text); width:32px; height:32px; border-radius:8px; cursor:pointer;">×</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-size:13px; padding:9px 12px; border-radius:10px; margin-bottom:18px;"><span aria-hidden="true">⌕</span><span>Search Kit docs</span></div>
+        <sc-for list="{{ nav }}" as="grp" hint-placeholder-count="6">
+          <div style="margin-bottom:18px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:{{ grp.color }}; margin-bottom:8px;">{{ grp.label }}</div>
+            <div style="display:flex; flex-direction:column; gap:1px;">
+              <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="4"><a href="#" aria-current="{{ it.aria }}" style="display:block; text-decoration:none; font-size:14px; color:{{ it.color }}; background:{{ it.bg }}; border-left:2px solid {{ it.bar }}; padding:9px 12px; border-radius:0 7px 7px 0;">{{ it.title }}</a></sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1040},&quot;bp&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;lg&quot;,&quot;md&quot;,&quot;sm&quot;],&quot;default&quot;:&quot;lg&quot;,&quot;tsType&quot;:&quot;'lg'|'md'|'sm'&quot;},&quot;openDrawer&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;nav&quot;],&quot;default&quot;:&quot;none&quot;,&quot;tsType&quot;:&quot;'none'|'nav'&quot;}}">
+class Component extends DCLogic {
+  state = { theme:'System', system:'dark', langOpen:false, themeOpen:false, prodOpen:'init', verOpen:false, langCode:'init', version:'init', drawer:'init' };
+  pv(k,pk,def){ const v=this.state[k]; return v==='init' ? (this.props[pk] ?? def) : v; }
+  componentDidMount(){ this._mq=window.matchMedia('(prefers-color-scheme: dark)'); this._onMq=()=>this.setState({system:this._mq.matches?'dark':'light'}); this._onMq(); this._mq.addEventListener('change',this._onMq); }
+  componentWillUnmount(){ if(this._mq) this._mq.removeEventListener('change',this._onMq); }
+  eff(){ return this.state.theme==='System'?this.state.system:this.state.theme.toLowerCase(); }
+  drawerState(){ const bp=this.props.bp||'lg'; if(bp==='lg') return 'none'; if(this.state.drawer==='init') return this.props.openDrawer||'none'; return this.state.drawer; }
+  renderVals(){
+    const s=this.state; const bp=this.props.bp||'lg';
+    const stop=(e)=>e.stopPropagation();
+    const closeMenus=()=>this.setState({langOpen:false,themeOpen:false,prodOpen:false,verOpen:false});
+    const LANGS=[['en','English','English'],['pt-BR','Português do Brasil','Portuguese (Brazil)']];
+    const langCode=this.pv('langCode','lang','en');
+    const version=this.pv('version','ver','v1.0.0');
+    const prodOpen=(s.prodOpen==='init'?(this.props.openProd===true||this.props.openProd==='1'):s.prodOpen);
+    const langs=LANGS.map(([code,native,en])=>({code,native,en,weight:code===langCode?600:400,bg:code===langCode?'var(--surface2)':'transparent',pick:()=>this.setState({langCode:code,langOpen:false})}));
+    const cur=LANGS.find(l=>l[0]===langCode)||LANGS[0];
+    const THEMES=[['System','⌘'],['Light','☀'],['Dark','☾']];
+    const themes=THEMES.map(([label,icon])=>({label,icon,bg:label===s.theme?'var(--surface2)':'transparent',pick:()=>this.setState({theme:label,themeOpen:false})}));
+    const themeIcon=s.theme==='Light'?'☀':s.theme==='Dark'?'☾':'⌘';
+
+    const prods=[
+      {name:'Phoxia Kit',url:'docs.phoxia.org/kit',tag:'stable',tagColor:'#28c840',bg:'var(--surface2)',weight:600},
+      {name:'Phoxia ID',url:'docs.phoxia.org/id',tag:'preview',tagColor:'var(--amber)',bg:'transparent',weight:400},
+      {name:'Phoxia Watch',url:'docs.phoxia.org/watch',tag:'preview',tagColor:'var(--amber)',bg:'transparent',weight:400},
+      {name:'All products',url:'docs.phoxia.org',tag:'',tagColor:'var(--muted)',bg:'transparent',weight:400}
+    ];
+    const VERS=[['v1.0.0','stable','#28c840'],['v1.1.0-preview','preview','var(--amber)'],['v0.9.0','archived','var(--muted)']];
+    const versions=VERS.map(([label,tag,tagColor])=>({label,tag,tagColor,bg:label===version?'var(--surface2)':'transparent',pick:()=>this.setState({version:label,verOpen:false})}));
+
+    const NAV=[
+      {label:'Get started',color:'#f59e0b',summary:'Overview, installation and the interactive Quick Start.',items:[['Overview',true],['Installation',false],['Interactive Quick Start',false],['Existing project setup',false],['Recommended beginner setup',false]]},
+      {label:'Installation decisions',color:'#d3803f',summary:'Targets, setup modes, backups and presets.',items:[['Claude Code',false],['Codex',false],['Target selection',false],['Add mode',false],['Replace mode',false],['Update mode',false],['Backup and restore',false],['Documentation language',false],['Official presets',false]]},
+      {label:'Core concepts',color:'#b16372',summary:'Context, managed files, manifest, verification and drift.',items:[['Project context',false],['Managed files',false],['Project manifest',false],['Instructions and boundaries',false],['Verification',false],['Synchronization and drift',false],['Documentation policy',false]]},
+      {label:'Configuration',color:'#8f45a6',summary:'Manifest fields, profiles, workflows, plugins and agents.',items:[['Project configuration',false],['User configuration',false],['Profiles',false],['Workflows',false],['Plugins',false],['Skills',false],['Agents',false],['Verification rules',false]]},
+      {label:'Operate',color:'#7c4bbf',summary:'Doctor, sync, update, backup, restore and migration.',items:[['Doctor',false],['Sync',false],['Update',false],['Backup',false],['Restore',false],['Migration',false],['Uninstall',false],['Troubleshooting',false]]},
+      {label:'Reference',color:'#6d28d9',summary:'CLI, schema, generated files, exit codes and security model.',items:[['CLI reference',false],['Configuration schema',false],['Generated files',false],['Exit codes',false],['Environment variables',false],['Compatibility matrix',false],['Release channels',false],['Security model',false]]}
+    ];
+    const nav=NAV.map(g=>({label:g.label,color:g.color,summary:g.summary,items:g.items.map(([title,active])=>({title,aria:active?'page':'false',color:active?'var(--text)':'var(--muted)',bg:active?'var(--surface2)':'transparent',bar:active?'var(--amber)':'transparent'}))}));
+
+    const PATH=[['Install','#f59e0b'],['Run guided setup','#d3803f'],['Review affected files','#b16372'],['Apply','#8f45a6'],['Verify','#7c4bbf'],['Make the first AI-assisted change','#6d28d9'],['Learn update and restore','#6d28d9']];
+    const path=PATH.map(([label,color],i)=>({label,color,n:i+1}));
+
+    const drawer=this.drawerState();
+    return {
+      effectiveTheme:this.eff(), stop, closeMenus,
+      gutter: bp==='sm'?'16px':(bp==='md'?'22px':'clamp(20px,3vw,32px)'),
+      mainPad: bp==='sm'?'26px 18px 90px':(bp==='md'?'32px 26px 90px':'38px 44px 90px'),
+      h1Size: bp==='sm'?'30px':(bp==='md'?'36px':'42px'),
+      leadSize: bp==='sm'?'15px':'17px',
+      browseCols: bp==='sm'?'1fr':'1fr 1fr',
+      version:version, versions, verOpen:s.verOpen, toggleVer:()=>this.setState({verOpen:!s.verOpen,langOpen:false,themeOpen:false,prodOpen:false}),
+      prods, prodOpen:prodOpen, toggleProd:()=>this.setState({prodOpen:!prodOpen,langOpen:false,themeOpen:false,verOpen:false}),
+      langBadge:(cur[0]==='pt-BR'?'PT':'EN'), langs, langOpen:s.langOpen, toggleLang:()=>this.setState({langOpen:!s.langOpen,themeOpen:false,prodOpen:false,verOpen:false}),
+      themes, themeIcon, themeOpen:s.themeOpen, toggleTheme:()=>this.setState({themeOpen:!s.themeOpen,langOpen:false,prodOpen:false,verOpen:false}),
+      nav, path,
+      showInlineNav: bp==='lg',
+      showMenuBtn: bp!=='lg',
+      showSearch: bp==='lg',
+      showGh: bp==='lg',
+      showFallback: langCode==='pt-BR',
+      openNav:()=>this.setState({drawer:'nav'}), closeDrawer:()=>this.setState({drawer:'none'}),
+      navDrawer: drawer==='nav'
+    };
+  }
+}
+</script>
+</body>
+</html>

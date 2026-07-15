@@ -16,6 +16,7 @@
   const themes: Theme[] = ["system", "light", "dark"];
   let media: MediaQueryList;
   let locale = $derived(page.url.pathname.startsWith("/pt-BR") ? "pt-BR" : "en");
+  let isPtBR = $derived(locale === "pt-BR");
   let englishPath = $derived(localeHref(page.url.pathname, "en"));
   let portuguesePath = $derived(localeHref(page.url.pathname, "pt-BR"));
 
@@ -53,7 +54,7 @@
   });
 </script>
 
-<a class="skip-link" href="#main-content">Skip to content</a>
+<a class="skip-link" href="#main-content">{isPtBR ? "Pular para o conteúdo" : "Skip to content"}</a>
 <header>
   <div class="bar">
     <a class="brand" href="/" aria-label="Phoxia Docs, home">
@@ -69,7 +70,7 @@
         <button aria-label="Theme" aria-expanded={themeOpen} onclick={() => { themeOpen = !themeOpen; languageOpen = false; }}>
           {#if theme === "light"}<Sun size={15} />{:else if theme === "dark"}<Moon size={15} />{:else}<Monitor size={15} />{/if}<ChevronDown size={12} />
         </button>
-        {#if themeOpen}<div class="popover themes"><button aria-pressed={theme === "system"} onclick={() => applyTheme("system")}><Monitor size={15} />System</button><button aria-pressed={theme === "light"} onclick={() => applyTheme("light")}><Sun size={15} />Light</button><button aria-pressed={theme === "dark"} onclick={() => applyTheme("dark")}><Moon size={15} />Dark</button></div>{/if}
+        {#if themeOpen}<div class="popover themes"><button aria-pressed={theme === "system"} onclick={() => applyTheme("system")}><Monitor size={15} />{isPtBR ? "Sistema" : "System"}</button><button aria-pressed={theme === "light"} onclick={() => applyTheme("light")}><Sun size={15} />{isPtBR ? "Claro" : "Light"}</button><button aria-pressed={theme === "dark"} onclick={() => applyTheme("dark")}><Moon size={15} />{isPtBR ? "Escuro" : "Dark"}</button></div>{/if}
       </div>
       <a class="github" href="https://github.com/phoxia" rel="noreferrer"><Github size={15} />GitHub</a>
     </nav>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; }
+  .qs a:focus-visible, .qs button:focus-visible { outline:2px solid var(--amber); outline-offset:2px; border-radius:8px; }
+  [data-theme="dark"]{ --bg:#050508; --surface:#0d0d14; --surface2:#13131e; --border:rgba(240,238,230,0.09); --border-strong:rgba(240,238,230,0.16); --text:#f0eee6; --muted:#8a8780; --amber:#f59e0b; --violet:#8b5cf6; --code:#c9c6ba; --shadow:0 24px 60px -30px rgba(0,0,0,0.8); }
+  [data-theme="light"]{ --bg:#f0eee6; --surface:#ffffff; --surface2:#f6f4ec; --border:rgba(5,5,8,0.10); --border-strong:rgba(5,5,8,0.18); --text:#13131e; --muted:#6b6862; --amber:#b45309; --violet:#6d28d9; --code:#3a3730; --shadow:0 22px 50px -30px rgba(20,15,5,0.28); }
+  @keyframes cursorBlink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</helmet>
+
+<div class="qs" data-theme="{{ effectiveTheme }}" style="background:var(--bg); color:var(--text); font-family:'Geist','Inter',system-ui,sans-serif; min-height:100%; -webkit-font-smoothing:antialiased; line-height:1.55;" onClick="{{ closeMenus }}">
+
+  <!-- header -->
+  <header style="position:sticky; top:0; z-index:40; backdrop-filter:blur(14px); background:color-mix(in srgb, var(--bg) 82%, transparent); border-bottom:1px solid var(--border);">
+    <div style="padding:12px {{ gutter }}; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="assets/lux/lux-happy.svg" alt="Lux" width="26" height="26" style="display:block; width:26px; height:26px;">
+        <span style="font-weight:700; font-size:15px; letter-spacing:-0.01em;">Phoxia Kit</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber); border:1px solid var(--border); padding:1px 6px; border-radius:5px;">v1.0.0</span>
+      </div>
+      <nav style="display:flex; align-items:center; gap:8px;">
+        <div style="position:relative;" onClick="{{ stop }}">
+          <button aria-label="Language" onClick="{{ toggleLang }}" style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--muted); font-size:12.5px; padding:6px 9px; border-radius:9px; cursor:pointer;" style-hover="color:var(--text); border-color:var(--border-strong)"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber);">{{ langBadge }}</span><span style="font-size:10px;">▾</span></button>
+          <sc-if value="{{ langOpen }}"><div style="position:absolute; right:0; top:calc(100% + 8px); width:220px; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow); padding:6px; z-index:60;"><sc-for list="{{ langs }}" as="lang" hint-placeholder-count="2"><button onClick="{{ lang.pick }}" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:{{ lang.bg }}; border:none; color:var(--text); font-size:13px; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer;"><span style="font-weight:{{ lang.weight }};">{{ lang.native }}</span><span style="color:var(--muted); font-size:11px;">{{ lang.en }}</span></button></sc-for></div></sc-if>
+        </div>
+        <div style="position:relative;" onClick="{{ stop }}">
+          <button aria-label="Theme" onClick="{{ toggleTheme }}" style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--muted); font-size:12.5px; padding:6px 9px; border-radius:9px; cursor:pointer;" style-hover="color:var(--text); border-color:var(--border-strong)"><span>{{ themeIcon }}</span><span style="font-size:10px;">▾</span></button>
+          <sc-if value="{{ themeOpen }}"><div style="position:absolute; right:0; top:calc(100% + 8px); width:150px; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow); padding:6px; z-index:60;"><sc-for list="{{ themes }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.pick }}" style="width:100%; display:flex; align-items:center; gap:9px; background:{{ t.bg }}; border:none; color:var(--text); font-size:13px; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer;"><span>{{ t.icon }}</span><span>{{ t.label }}</span></button></sc-for></div></sc-if>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- intro -->
+  <section style="padding:{{ heroPad }} {{ gutter }} clamp(16px,2vw,24px);">
+    <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; justify-content:space-between;">
+      <div style="flex:1 1 440px; min-width:0;">
+        <div style="display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); border:1px solid var(--border); padding:5px 11px; border-radius:999px; margin-bottom:16px;"><span style="width:6px; height:6px; border-radius:50%; background:var(--amber);"></span>Interactive Quick Start, read-only</div>
+        <h1 style="font-size:{{ h1Size }}; line-height:1.06; letter-spacing:-0.028em; font-weight:700; margin:0 0 12px;">Plan your Phoxia Kit setup</h1>
+        <p style="font-size:{{ leadSize }}; color:var(--muted); max-width:600px; margin:0;">This guide mirrors the real installer and builds the exact command for you to run. Nothing runs in this browser, and this page cannot read your machine. Detection happens only after you run a command locally and paste the result.</p>
+      </div>
+      <div style="flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:6px;"><img src="{{ luxSrc }}" alt="Lux" width="64" height="64" style="width:{{ luxSize }}; height:auto; display:block;"><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted);">Lux</span></div>
+    </div>
+    <!-- mode toggle -->
+    <div style="display:inline-flex; gap:4px; margin-top:22px; background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:4px;">
+      <button onClick="{{ pickRecommended }}" style="display:flex; align-items:center; gap:8px; background:{{ recBg }}; border:none; color:{{ recColor }}; font-size:13.5px; font-weight:600; padding:8px 16px; border-radius:8px; cursor:pointer;">Recommended</button>
+      <button onClick="{{ pickCustomize }}" style="display:flex; align-items:center; gap:8px; background:{{ custBg }}; border:none; color:{{ custColor }}; font-size:13.5px; font-weight:600; padding:8px 16px; border-radius:8px; cursor:pointer;">Customize</button>
+    </div>
+    <p style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); margin:10px 2px 0;">{{ modeHint }}</p>
+  </section>
+
+  <!-- body: steps + sticky summary -->
+  <section style="padding:0 {{ gutter }} clamp(48px,7vw,80px);">
+    <div style="display:flex; flex-wrap:wrap; gap:{{ bodyGap }}; align-items:flex-start;">
+
+      <!-- STEPS with evidence thread -->
+      <div style="flex:1 1 520px; min-width:0; position:relative;">
+        <div style="position:absolute; left:15px; top:20px; bottom:20px; width:2px; background:linear-gradient(180deg, var(--amber), var(--violet)); border-radius:2px;"></div>
+        <sc-for list="{{ steps }}" as="st" hint-placeholder-count="10">
+          <div style="position:relative; display:flex; gap:16px; padding-bottom:16px;">
+            <div style="position:relative; z-index:2; flex:0 0 auto; width:32px; height:32px; border-radius:50%; background:var(--bg); border:2px solid {{ st.ring }}; color:{{ st.ring }}; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;">{{ st.badge }}</div>
+            <div style="flex:1; min-width:0; background:var(--surface); border:1px solid {{ st.cardBorder }}; border-radius:14px; padding:{{ st.pad }}; opacity:{{ st.op }};">
+              <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px;">
+                <h2 style="font-size:15.5px; font-weight:600; margin:0;">{{ st.title }}</h2>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); flex:0 0 auto;">STEP {{ st.num }}/10</span>
+              </div>
+              <sc-if value="{{ st.showBody }}">
+                <div style="margin-top:12px;">{{ st.body }}</div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- SUMMARY (sticky/collapsible) -->
+      <aside style="flex:{{ asideFlex }}; min-width:300px; position:{{ asidePos }}; top:76px;">
+        <div style="background:var(--surface); border:1px solid var(--border-strong); border-radius:14px; overflow:hidden; box-shadow:var(--shadow);">
+          <button onClick="{{ toggleSummary }}" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border:none; border-bottom:1px solid var(--border); background:var(--surface2); color:var(--text); cursor:pointer; text-align:left;">
+            <span style="font-size:13.5px; font-weight:600;">Your setup plan</span>
+            <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted);">{{ summaryToggle }}</span>
+          </button>
+          <sc-if value="{{ summaryOpen }}">
+            <div style="padding:14px;">
+              <dl style="margin:0 0 14px; display:flex; flex-direction:column; gap:9px; font-size:13px;">
+                <sc-for list="{{ summary }}" as="row" hint-placeholder-count="6">
+                  <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px;"><dt style="color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px;">{{ row.k }}</dt><dd style="margin:0; text-align:right; color:{{ row.color }};">{{ row.v }}</dd></div>
+                </sc-for>
+              </dl>
+
+              <!-- alerts -->
+              <sc-for list="{{ alerts }}" as="al" hint-placeholder-count="1">
+                <div style="display:flex; gap:9px; background:{{ al.bg }}; border:1px solid {{ al.border }}; border-radius:10px; padding:10px 12px; margin-bottom:10px;"><span style="flex:0 0 auto; color:{{ al.fg }}; font-weight:700;">{{ al.icon }}</span><span style="font-size:12.5px; color:var(--text);">{{ al.msg }}</span></div>
+              </sc-for>
+
+              <!-- command -->
+              <div style="display:flex; align-items:center; gap:9px; background:var(--bg); border:1px solid var(--border-strong); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+                <span style="color:var(--amber); font-family:'JetBrains Mono',monospace; font-size:12.5px;">$</span>
+                <code style="flex:1; min-width:0; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text); white-space:nowrap; overflow-x:auto;">{{ command }}</code>
+                <button aria-label="Copy command" onClick="{{ copyCmd }}" style="flex:0 0 auto; background:var(--surface2); border:1px solid var(--border); color:{{ copyColor }}; font-family:'JetBrains Mono',monospace; font-size:11px; padding:5px 9px; border-radius:7px; cursor:pointer;">{{ copyLabel }}</button>
+              </div>
+              <p style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted); margin:0 0 12px;">Nothing runs in this browser. Run this in your repository.</p>
+
+              <div style="display:flex; gap:8px;">
+                <button onClick="{{ reset }}" style="flex:1; background:transparent; border:1px solid var(--border); color:var(--muted); font-size:12.5px; padding:9px; border-radius:9px; cursor:pointer;" style-hover="color:var(--text); border-color:var(--border-strong)">Reset</button>
+                <button onClick="{{ resume }}" style="flex:1; background:var(--text); color:var(--bg); border:none; font-size:12.5px; font-weight:600; padding:9px; border-radius:9px; cursor:pointer;">{{ resumeLabel }}</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; margin-top:14px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 13px;">
+          <img src="{{ luxSideSrc }}" alt="Lux" width="34" height="34" style="width:34px; height:34px; display:block;">
+          <span style="font-size:12.5px; color:var(--muted);">{{ luxSideHint }}</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1400},&quot;bp&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;lg&quot;,&quot;md&quot;,&quot;sm&quot;],&quot;default&quot;:&quot;lg&quot;,&quot;tsType&quot;:&quot;'lg'|'md'|'sm'&quot;}}">
+class Component extends DCLogic {
+  state = {
+    theme:'System', system:'dark', langOpen:false, themeOpen:false, langCode:'en',
+    mode:'recommended', summaryOpen:true, copyState:'idle',
+    platform:'macos', shell:'zsh', targets:'both', install:'fresh',
+    setupMode:'add', backup:true, preset:'phoxia/starter', docLang:'en',
+    verify:'idle'
+  };
+  componentDidMount(){ this._mq=window.matchMedia('(prefers-color-scheme: dark)'); this._onMq=()=>this.setState({system:this._mq.matches?'dark':'light'}); this._onMq(); this._mq.addEventListener('change',this._onMq); }
+  componentWillUnmount(){ if(this._mq) this._mq.removeEventListener('change',this._onMq); if(this._ct) clearTimeout(this._ct); }
+  eff(){ return this.state.theme==='System'?this.state.system:this.state.theme.toLowerCase(); }
+  R(){ return React.createElement; }
+
+  seg(label, opts, key){
+    const R=this.R(); const cur=this.state[key];
+    return R('div',{style:{display:'flex',flexWrap:'wrap',gap:'7px'}},
+      opts.map(o=>{
+        const on=o.id===cur;
+        return R('button',{key:o.id, onClick:(e)=>{e.stopPropagation(); this.setState({[key]:o.id});},
+          'aria-pressed':on,
+          style:{textAlign:'left',background:on?'var(--surface2)':'var(--bg)',border:'1px solid '+(on?o.color||'var(--amber)':'var(--border)'),color:'var(--text)',borderRadius:'10px',padding:'9px 12px',cursor:'pointer',flex:o.wide?'1 1 100%':'0 1 auto'}},
+          R('span',{style:{display:'block',fontWeight:600,fontSize:'13px'}},o.title),
+          o.desc?R('span',{style:{display:'block',color:'var(--muted)',fontSize:'11.5px',marginTop:'2px'}},o.desc):null,
+          o.tag?R('span',{style:{fontFamily:"'JetBrains Mono',monospace",fontSize:'9px',color:o.color||'var(--muted)',marginLeft:'7px'}},o.tag):null
+        );
+      })
+    );
+  }
+  note(txt,color){ return this.R()('p',{style:{margin:'10px 0 0',fontSize:'12.5px',color:'var(--muted)'}}, txt); }
+
+  renderVals(){
+    const s=this.state; const R=this.R(); const bp=this.props.bp||'lg';
+    const rec = s.mode==='recommended';
+    const stop=(e)=>e.stopPropagation();
+    const closeMenus=()=>this.setState({langOpen:false,themeOpen:false});
+    const LANGS=[['en','English','English'],['pt-BR','Português do Brasil','Portuguese (Brazil)']];
+    const langs=LANGS.map(([code,native,en])=>({code,native,en,weight:code===s.langCode?600:400,bg:code===s.langCode?'var(--surface2)':'transparent',pick:()=>this.setState({langCode:code,langOpen:false})}));
+    const cur=LANGS.find(l=>l[0]===s.langCode)||LANGS[0];
+    const THEMES=[['System','⌘'],['Light','☀'],['Dark','☾']];
+    const themes=THEMES.map(([label,icon])=>({label,icon,bg:label===s.theme?'var(--surface2)':'transparent',pick:()=>this.setState({theme:label,themeOpen:false})}));
+    const themeIcon=s.theme==='Light'?'☀':s.theme==='Dark'?'☾':'⌘';
+
+    const targetLabel = s.targets==='both'?'Claude Code + Codex':(s.targets==='claude'?'Claude Code':'Codex');
+    const modeFlag = s.setupMode==='add'?'':(' --'+s.setupMode);
+    const presetFlag = ' --profile '+s.preset;
+    const noBackupFlag = (s.setupMode!=='add' && !s.backup)?' --no-backup':'';
+    const targetFlag = s.targets==='both'?'':(' --target '+s.targets);
+    const command = ('npx phoxia-devkit init'+presetFlag+targetFlag+modeFlag+noBackupFlag).trim();
+
+    // build 10 steps; in recommended mode, decision steps show a locked summary line
+    const decided = (label,val)=> R('div',{style:{display:'flex',alignItems:'center',gap:'8px',fontSize:'13px'}},
+      R('span',{style:{color:'#28c840'}},'✓'), R('span',{},label+': '), R('strong',{style:{fontWeight:600}},val),
+      rec?R('span',{style:{fontFamily:"'JetBrains Mono',monospace",fontSize:'10px',color:'var(--muted)',marginLeft:'6px',border:'1px solid var(--border)',padding:'1px 6px',borderRadius:'999px'}},'recommended'):null);
+
+    const bodies = {
+      1: rec ? decided('Platform & shell', 'macOS · zsh') : R('div',{},
+          this.seg('Platform',[{id:'macos',title:'macOS'},{id:'linux',title:'Linux'},{id:'windows',title:'Windows (WSL)'}],'platform'),
+          R('div',{style:{height:'8px'}}),
+          this.seg('Shell',[{id:'zsh',title:'zsh'},{id:'bash',title:'bash'},{id:'fish',title:'fish',tag:'unsupported',color:'#ff7a73'}],'shell'),
+          s.shell==='fish'?this.note('fish is not supported by the installer yet. Use zsh or bash to run the command.'):null),
+      2: rec ? decided('Targets', 'Claude Code + Codex') : R('div',{},
+          this.seg('AI targets',[{id:'both',title:'Claude Code + Codex',wide:true},{id:'claude',title:'Claude Code only'},{id:'codex',title:'Codex only'}],'targets')),
+      3: R('div',{},
+          this.seg('Installation state',[{id:'fresh',title:'New setup',desc:'No Phoxia Kit in this repo yet'},{id:'existing',title:'Already installed',desc:'Kit is present'},{id:'legacy',title:'Legacy manifest',desc:'phoxia.dev/v2 present',color:'var(--violet)'}],'install'),
+          this.note('This guide cannot read your machine. Detection only happens after you run a command locally and paste the output.')),
+      4: rec ? decided('Setup mode','Add (safe)') : R('div',{},
+          this.seg('Setup mode',[{id:'add',title:'Add',desc:'Keep existing config, add Kit config',color:'#28c840',wide:true},{id:'replace',title:'Replace',desc:'Kit takes over managed files',color:'var(--amber)',wide:true},{id:'update',title:'Update',desc:'Refresh Kit-managed blocks only',color:'var(--violet)',wide:true}],'setupMode')),
+      5: (rec || s.setupMode==='add') ? decided('Backup', s.setupMode==='add'?'Not needed in Add mode':'On') : R('div',{},
+          R('div',{style:{display:'flex',flexWrap:'wrap',gap:'7px'}},
+            [{id:true,title:'Back up (recommended)',color:'#28c840'},{id:false,title:'Skip backup',color:'#ff7a73'}].map(o=>{
+              const on=o.id===s.backup;
+              return R('button',{key:String(o.id),onClick:(e)=>{e.stopPropagation();this.setState({backup:o.id});},'aria-pressed':on,style:{background:on?'var(--surface2)':'var(--bg)',border:'1px solid '+(on?o.color:'var(--border)'),color:'var(--text)',borderRadius:'10px',padding:'9px 12px',cursor:'pointer',fontSize:'13px',fontWeight:600}},o.title);
+            })),
+          this.note(s.backup?'Replaced files are copied to .phoxia/backups/ first.':'No backup will be taken. Replaced files cannot be restored.')),
+      6: R('div',{},
+          this.seg('Official preset',[{id:'phoxia/starter',title:'phoxia/starter',desc:'Sensible defaults',wide:true},{id:'phoxia/service',title:'phoxia/service',desc:'Backend service conventions',wide:true},{id:'phoxia/web',title:'phoxia/web',desc:'Frontend workflows',wide:true}],'preset'),
+          this.note('Official presets only. Publishing your own public profiles is coming later.')),
+      7: rec ? decided('Documentation language','English') : R('div',{},
+          this.seg('Documentation language',[{id:'en',title:'English only'},{id:'en+pt-BR',title:'English + Português do Brasil'}],'docLang'),
+          this.note('Interface and generated docs. Commands and tokens stay in English.')),
+      8: R('div',{},
+          R('div',{style:{fontFamily:"'JetBrains Mono',monospace",fontSize:'11px',color:'var(--muted)',marginBottom:'10px'}},'Planned changes'),
+          R('div',{style:{display:'flex',flexDirection:'column',gap:'6px'}},
+            [['Create','.phoxia/project.yaml','#28c840'],
+             ['Update','AGENTS.md, CLAUDE.md','var(--amber)'],
+             ['Preserve','your source code','var(--violet)'],
+             [s.setupMode==='replace'?'Backup':'Remove', s.setupMode==='replace'?'.phoxia/backups/':'nothing', s.setupMode==='replace'?'#3b82f6':'var(--muted)']
+            ].map((r,i)=>R('div',{key:i,style:{display:'flex',gap:'10px',alignItems:'baseline',fontSize:'13px'}},
+              R('span',{style:{fontFamily:"'JetBrains Mono',monospace",fontSize:'10px',color:r[2],border:'1px solid var(--border)',padding:'1px 7px',borderRadius:'999px',minWidth:'62px',textAlign:'center'}},r[0]),
+              R('code',{style:{fontFamily:"'JetBrains Mono',monospace",fontSize:'12px',color:'var(--text)'}},r[1]))))),
+      9: R('div',{},
+          R('div',{style:{display:'flex',alignItems:'center',gap:'9px',background:'var(--bg)',border:'1px solid var(--border-strong)',borderRadius:'10px',padding:'11px 13px'}},
+            R('span',{style:{color:'var(--amber)',fontFamily:"'JetBrains Mono',monospace",fontSize:'12.5px'}},'$'),
+            R('code',{style:{flex:1,minWidth:0,fontFamily:"'JetBrains Mono',monospace",fontSize:'12.5px',color:'var(--text)',whiteSpace:'nowrap',overflowX:'auto'}},command),
+            R('button',{onClick:(e)=>{e.stopPropagation();this.copy(command);},style:{flex:'0 0 auto',background:'var(--surface2)',border:'1px solid var(--border)',color:s.copyState==='ok'?'var(--amber)':(s.copyState==='fail'?'#ff7a73':'var(--muted)'),fontFamily:"'JetBrains Mono',monospace",fontSize:'11px',padding:'5px 9px',borderRadius:'7px',cursor:'pointer'}}, s.copyState==='ok'?'copied ✓':(s.copyState==='fail'?'select & ⌘C':'copy'))),
+          this.note('Nothing runs in this browser. Copy this and run it in your repository.')),
+      10: R('div',{},
+          R('div',{style:{display:'flex',gap:'8px',marginBottom:'10px'}},
+            R('button',{onClick:(e)=>{e.stopPropagation();this.setState({verify:'pass'});},style:{background:'var(--surface2)',border:'1px solid var(--border)',color:'var(--text)',fontSize:'12.5px',padding:'7px 12px',borderRadius:'8px',cursor:'pointer'}},'Paste passing output'),
+            R('button',{onClick:(e)=>{e.stopPropagation();this.setState({verify:'fail'});},style:{background:'var(--surface2)',border:'1px solid var(--border)',color:'var(--text)',fontSize:'12.5px',padding:'7px 12px',borderRadius:'8px',cursor:'pointer'}},'Paste failing output')),
+          s.verify==='idle'?this.note('After running the command, run `phoxia doctor` and paste the result to verify.'):
+            R('pre',{style:{margin:0,background:'var(--bg)',border:'1px solid '+(s.verify==='pass'?'color-mix(in srgb,#28c840 30%,var(--border))':'color-mix(in srgb,#ff5f57 30%,var(--border))'),borderRadius:'10px',padding:'12px 14px',fontFamily:"'JetBrains Mono',monospace",fontSize:'12px',lineHeight:1.7,color:'var(--code)',overflowX:'auto'}},
+              s.verify==='pass'
+                ? R('span',{},R('span',{style:{color:'#28c840'}},'✓'),' 5 checks passed\n',R('span',{style:{color:'var(--violet)'}},'✔'),' Setup verified, continue to first change')
+                : R('span',{},R('span',{style:{color:'#ff7a73'}},'✗'),' verification: 1 check failed\n',R('span',{style:{color:'var(--muted)'}},'  run `phoxia doctor --explain` for details'))))
+    };
+
+    const TITLES=['Platform & shell','AI targets','Installation state','Setup mode','Backup','Preset','Documentation language','Review the plan','Copy & run','Verify & continue'];
+    const steps = TITLES.map((title,i)=>{
+      const n=i+1;
+      const ringByBand = n<=3?'var(--amber)':(n<=7?'#8f45a6':'var(--violet)');
+      return { num:n, badge:String(n), title, ring:ringByBand, cardBorder:'var(--border)', pad:'16px', op:'1',
+        showBody:true, body:bodies[n], pb:'16px' };
+    });
+
+    // summary rows
+    const summary=[
+      {k:'Targets',v:targetLabel,color:'var(--text)'},
+      {k:'State',v:s.install==='fresh'?'New setup':(s.install==='existing'?'Already installed':'Legacy manifest'),color:'var(--text)'},
+      {k:'Mode',v:s.setupMode==='add'?'Add':(s.setupMode==='replace'?'Replace':'Update'),color:s.setupMode==='replace'?'var(--amber)':'var(--text)'},
+      {k:'Backup',v:s.setupMode==='add'?'n/a':(s.backup?'On':'Off'),color:(s.setupMode!=='add'&&!s.backup)?'#ff7a73':'var(--text)'},
+      {k:'Preset',v:s.preset,color:'var(--text)'},
+      {k:'Docs',v:s.docLang==='en'?'English':'EN + PT-BR',color:'var(--text)'}
+    ];
+
+    // alerts (states)
+    const alerts=[];
+    if(s.shell==='fish') alerts.push({icon:'▲',fg:'#ff7a73',bg:'color-mix(in srgb,#ff5f57 8%,var(--surface))',border:'color-mix(in srgb,#ff5f57 30%,var(--border))',msg:'Unsupported shell selected. Run the command in zsh or bash.'});
+    if(s.targets==='codex' && false) {}
+    if(s.setupMode==='replace' && !s.backup) alerts.push({icon:'▲',fg:'#ff7a73',bg:'color-mix(in srgb,#ff5f57 8%,var(--surface))',border:'color-mix(in srgb,#ff5f57 30%,var(--border))',msg:'Replace without backup cannot be undone.'});
+    else if(s.setupMode==='replace') alerts.push({icon:'⇄',fg:'var(--amber)',bg:'color-mix(in srgb,var(--amber) 8%,var(--surface))',border:'color-mix(in srgb,var(--amber) 30%,var(--border))',msg:'Replace overwrites managed files after review. A backup is taken.'});
+    if(s.install==='existing') alerts.push({icon:'ℹ',fg:'var(--violet)',bg:'color-mix(in srgb,var(--violet) 8%,var(--surface))',border:'color-mix(in srgb,var(--violet) 30%,var(--border))',msg:'Kit already installed. Update mode is usually the right choice.'});
+    if(s.install==='legacy') alerts.push({icon:'⤴',fg:'var(--violet)',bg:'color-mix(in srgb,var(--violet) 8%,var(--surface))',border:'color-mix(in srgb,var(--violet) 30%,var(--border))',msg:'Migration required. Run `phoxia migrate --from phoxia.dev/v2` first.'});
+
+    return {
+      effectiveTheme:this.eff(), stop, closeMenus,
+      gutter: bp==='sm'?'20px':(bp==='md'?'28px':'clamp(28px,4vw,56px)'),
+      heroPad: bp==='sm'?'30px':'clamp(34px,5vw,52px)',
+      h1Size: bp==='sm'?'30px':(bp==='md'?'38px':'clamp(36px,4.4vw,48px)'),
+      leadSize: bp==='sm'?'15px':'17px',
+      luxSize: bp==='sm'?'52px':'64px',
+      luxSrc: s.mode==='recommended'?'assets/lux/lux-explaining.svg':'assets/lux/lux-focused.svg',
+      bodyGap: bp==='lg'?'40px':'28px',
+      asideFlex: bp==='lg'?'0 0 340px':'1 1 340px',
+      asidePos: bp==='lg'?'sticky':'static',
+      langBadge:(cur[0]==='pt-BR'?'PT':'EN'), langs, langOpen:s.langOpen, toggleLang:()=>this.setState({langOpen:!s.langOpen,themeOpen:false}),
+      themes, themeIcon, themeOpen:s.themeOpen, toggleTheme:()=>this.setState({themeOpen:!s.themeOpen,langOpen:false}),
+      recBg: rec?'var(--text)':'transparent', recColor: rec?'var(--bg)':'var(--muted)',
+      custBg: !rec?'var(--text)':'transparent', custColor: !rec?'var(--bg)':'var(--muted)',
+      pickRecommended:()=>this.setState({mode:'recommended',platform:'macos',shell:'zsh',targets:'both',setupMode:'add',preset:'phoxia/starter',docLang:'en'}),
+      pickCustomize:()=>this.setState({mode:'customize'}),
+      modeHint: rec?'Recommended locks the safe defaults; switch to Customize to change any decision.':'Customize each decision below. The plan and command update live.',
+      steps, summary, alerts, command,
+      summaryOpen:s.summaryOpen, toggleSummary:()=>this.setState({summaryOpen:!s.summaryOpen}), summaryToggle: s.summaryOpen?'hide':'show',
+      copyCmd:()=>this.copy(command), copyLabel: s.copyState==='ok'?'copied ✓':(s.copyState==='fail'?'select & ⌘C':'copy'), copyColor: s.copyState==='ok'?'var(--amber)':(s.copyState==='fail'?'#ff7a73':'var(--muted)'),
+      reset:()=>this.setState({mode:'recommended',platform:'macos',shell:'zsh',targets:'both',install:'fresh',setupMode:'add',backup:true,preset:'phoxia/starter',docLang:'en',verify:'idle',copyState:'idle'}),
+      resume:()=>this.setState({summaryOpen:true}), resumeLabel:'Continue',
+      luxSideSrc: (alerts.length && (s.setupMode==='replace'&&!s.backup || s.shell==='fish'))?'assets/lux/lux-concerned.svg':(s.verify==='pass'?'assets/lux/lux-encouraging.svg':'assets/lux/lux-focused.svg'),
+      luxSideHint: (s.setupMode==='replace'&&!s.backup)?'Skipping backup is risky, I would keep it on.':(s.verify==='pass'?'Verified. You are ready for your first change.':'I will update the plan as you choose.')
+    };
+  }
+
+  copy(text){ const ok=()=>{this.setState({copyState:'ok'});clearTimeout(this._ct);this._ct=setTimeout(()=>this.setState({copyState:'idle'}),1600);}; const fail=()=>{this.setState({copyState:'fail'});clearTimeout(this._ct);this._ct=setTimeout(()=>this.setState({copyState:'idle'}),2400);}; try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fail);}else{fail();} }catch(e){fail();} }
+}
+</script>
+</body>
+</html>

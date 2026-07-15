@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; }
+  .ka a:focus-visible, .ka button:focus-visible { outline:2px solid var(--amber); outline-offset:2px; border-radius:6px; }
+  .ka ::selection { background:color-mix(in srgb, var(--amber) 35%, transparent); }
+  [data-theme="dark"]{ --bg:#050508; --surface:#0d0d14; --surface2:#13131e; --border:rgba(240,238,230,0.09); --border-strong:rgba(240,238,230,0.16); --text:#f0eee6; --muted:#8a8780; --amber:#f59e0b; --violet:#8b5cf6; --code:#c9c6ba; --shadow:0 24px 60px -30px rgba(0,0,0,0.8); }
+  [data-theme="light"]{ --bg:#f0eee6; --surface:#ffffff; --surface2:#f6f4ec; --border:rgba(5,5,8,0.10); --border-strong:rgba(5,5,8,0.18); --text:#13131e; --muted:#6b6862; --amber:#b45309; --violet:#6d28d9; --code:#3a3730; --shadow:0 22px 50px -30px rgba(20,15,5,0.28); }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</helmet>
+
+<div class="ka" data-theme="{{ effectiveTheme }}" style="background:var(--bg); color:var(--text); font-family:'Geist','Inter',system-ui,sans-serif; min-height:100%; -webkit-font-smoothing:antialiased; line-height:1.65; position:relative;" onClick="{{ closeMenus }}">
+
+  <!-- header -->
+  <header style="position:sticky; top:0; z-index:40; backdrop-filter:blur(14px); background:color-mix(in srgb, var(--bg) 82%, transparent); border-bottom:1px solid var(--border);">
+    <div style="padding:11px {{ gutter }}; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+        <sc-if value="{{ showMenuBtn }}"><button aria-label="Open documentation navigation" onClick="{{ openNav }}" style="display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:9px; cursor:pointer;">☰</button></sc-if>
+        <img src="assets/lux/lux-happy.svg" alt="Lux" width="24" height="24" style="display:block; width:24px; height:24px;">
+        <span style="font-weight:700; font-size:15px; letter-spacing:-0.01em;">Phoxia Docs</span>
+        <span style="display:flex; align-items:center; gap:6px; background:var(--surface2); border:1px solid var(--border-strong); color:var(--text); font-size:13px; font-weight:600; padding:5px 10px; border-radius:8px;"><span style="width:6px; height:6px; border-radius:50%; background:var(--amber);"></span>Kit</span>
+      </div>
+      <nav style="display:flex; align-items:center; gap:8px;">
+        <span style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12px; padding:6px 9px; border-radius:9px;"><span style="color:var(--amber);">v1.0.0</span><span style="color:var(--muted); font-size:10px;">▾</span></span>
+        <span style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--muted); font-size:12.5px; padding:6px 9px; border-radius:9px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber);">{{ langBadge }}</span><span style="font-size:10px;">▾</span></span>
+        <div style="position:relative;" onClick="{{ stop }}">
+          <button aria-label="Theme" onClick="{{ toggleTheme }}" style="display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--muted); font-size:12.5px; padding:6px 9px; border-radius:9px; cursor:pointer;" style-hover="color:var(--text); border-color:var(--border-strong)"><span>{{ themeIcon }}</span><span style="font-size:10px;">▾</span></button>
+          <sc-if value="{{ themeOpen }}"><div style="position:absolute; right:0; top:calc(100% + 8px); width:150px; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; box-shadow:var(--shadow); padding:6px; z-index:60;"><sc-for list="{{ themes }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.pick }}" style="width:100%; display:flex; align-items:center; gap:9px; background:{{ t.bg }}; border:none; color:var(--text); font-size:13px; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer;"><span>{{ t.icon }}</span><span>{{ t.label }}</span></button></sc-for></div></sc-if>
+        </div>
+        <sc-if value="{{ showTocBtn }}"><button aria-label="Open table of contents" onClick="{{ openToc }}" style="display:flex; align-items:center; justify-content:center; width:34px; height:34px; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:9px; cursor:pointer;">≡</button></sc-if>
+      </nav>
+    </div>
+  </header>
+
+  <div style="display:flex; align-items:flex-start; max-width:1320px; margin:0 auto;">
+    <!-- LEFT NAV -->
+    <sc-if value="{{ showInlineNav }}">
+      <aside style="flex:0 0 246px; position:sticky; top:57px; align-self:flex-start; max-height:calc(100vh - 57px); overflow:auto; padding:24px 16px 40px 24px; border-right:1px solid var(--border);">
+        <sc-for list="{{ nav }}" as="grp" hint-placeholder-count="4">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:{{ grp.color }}; margin-bottom:8px;">{{ grp.label }}</div>
+            <div style="display:flex; flex-direction:column; gap:1px;">
+              <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="3"><a href="#" aria-current="{{ it.aria }}" style="display:block; text-decoration:none; font-size:13px; color:{{ it.color }}; background:{{ it.bg }}; border-left:2px solid {{ it.bar }}; padding:6px 12px; border-radius:0 7px 7px 0;" style-hover="background:var(--surface2)">{{ it.title }}</a></sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </aside>
+    </sc-if>
+
+    <!-- ARTICLE BODY -->
+    <main style="flex:1 1 auto; min-width:0; padding:{{ mainPad }}; max-width:{{ mainMax }}; margin:0 auto;">
+      <!-- breadcrumb -->
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin-bottom:16px;">
+        <span>Kit</span><span style="color:var(--border-strong);">/</span><span>{{ crumb1 }}</span><span style="color:var(--border-strong);">/</span><span style="color:var(--text);">{{ title }}</span>
+      </div>
+
+      <!-- version availability + deprecated banners -->
+      <sc-if value="{{ showDeprecated }}"><div style="display:flex; gap:10px; background:color-mix(in srgb, #ff5f57 8%, var(--surface)); border:1px solid color-mix(in srgb, #ff5f57 32%, var(--border)); border-radius:10px; padding:11px 14px; margin-bottom:16px; font-size:13px;"><span style="color:#ff7a73;">▲</span><span>This feature is deprecated since v1.0.0 and will be removed in a future release. See the migration note below.</span></div></sc-if>
+
+      <h1 style="font-size:{{ h1Size }}; line-height:1.1; letter-spacing:-0.024em; font-weight:700; margin:0 0 12px;">{{ title }}</h1>
+      <p style="font-size:{{ leadSize }}; color:var(--muted); margin:0 0 8px; max-width:66ch;">{{ lead }}</p>
+
+      <!-- meta bar -->
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:11px 0; margin:20px 0 30px;">
+        <span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:6px; height:6px; border-radius:50%; background:#28c840;"></span>Introduced v1.0.0</span>
+        <span style="color:var(--border-strong);">·</span><span>Updated 2026-01-14</span>
+        <span style="color:var(--border-strong);">·</span><span>{{ readTime }}</span>
+        <span style="color:var(--border-strong);">·</span><a href="#" style="color:var(--amber); text-decoration:none;">Edit on GitHub</a>
+      </div>
+
+      <!-- ============ VARIANT BODY ============ -->
+
+      <!-- ARTICLE -->
+      <sc-if value="{{ isArticle }}">
+        <h2 id="s1" style="scroll-margin-top:70px; font-size:{{ h2Size }}; font-weight:600; letter-spacing:-0.02em; margin:0 0 12px;">Overview</h2>
+        <p style="margin:0 0 16px; max-width:66ch;">The manifest at <code style="font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--surface2); padding:1px 6px; border-radius:6px;">.phoxia/project.yaml</code> is the source of truth both Claude Code and Codex read before proposing a change. This page follows the standard beginner structure: what it is, when to use it, steps, verification and next steps.</p>
+
+        <!-- NOTE -->
+        <div style="display:flex; gap:12px; background:color-mix(in srgb, var(--violet) 9%, var(--surface)); border:1px solid color-mix(in srgb, var(--violet) 30%, var(--border)); border-radius:12px; padding:14px 16px; margin:0 0 14px;"><span style="flex:0 0 auto; color:var(--violet); font-weight:700;">ℹ</span><div><strong style="display:block; font-size:13.5px; margin-bottom:2px;">Note</strong><span style="font-size:13.5px; color:var(--muted);">Keep the manifest small and declarative. Long prose belongs in linked docs.</span></div></div>
+        <!-- TIP -->
+        <div style="display:flex; gap:12px; background:color-mix(in srgb, #28c840 9%, var(--surface)); border:1px solid color-mix(in srgb, #28c840 30%, var(--border)); border-radius:12px; padding:14px 16px; margin:0 0 14px;"><span style="flex:0 0 auto; color:#28c840; font-weight:700;">✦</span><div><strong style="display:block; font-size:13.5px; margin-bottom:2px;">Tip</strong><span style="font-size:13.5px; color:var(--muted);">Run the guided Quick Start once to generate a starting manifest, then edit by hand.</span></div></div>
+
+        <h2 id="s2" style="scroll-margin-top:70px; font-size:{{ h2Size }}; font-weight:600; letter-spacing:-0.02em; margin:26px 0 12px;">Steps</h2>
+        <p style="margin:0 0 14px; max-width:66ch;">Initialize, then inspect the generated files. This command block shows the command, its purpose and the expected output together.</p>
+
+        <!-- COMMAND BLOCK -->
+        <div style="background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; margin:0 0 8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:9px 13px; border-bottom:1px solid var(--border); background:var(--surface2);"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);">terminal · macOS / Linux</span><button onClick="{{ copyCmd }}" style="background:transparent; border:1px solid var(--border); color:{{ copyColor }}; font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 9px; border-radius:7px; cursor:pointer;" style-hover="color:var(--text); border-color:var(--border-strong)">{{ copyLabel }}</button></div>
+          <pre style="margin:0; padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.7; color:var(--code); overflow-x:auto;"><span style="color:var(--amber);">$</span> npx phoxia-devkit init --profile phoxia/starter</pre>
+        </div>
+        <!-- EXPECTED OUTPUT -->
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin:0 0 16px;">
+          <div style="padding:8px 13px; border-bottom:1px solid var(--border); background:var(--surface2); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted);">Expected output</div>
+          <pre style="margin:0; padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.7; color:var(--code); overflow-x:auto;"><span style="color:#28c840;">✓</span> Wrote .phoxia/project.yaml
+<span style="color:#28c840;">✓</span> Wrote AGENTS.md, CLAUDE.md
+<span style="color:var(--violet);">✔</span> Ready</pre>
+        </div>
+
+        <!-- FILE TREE + GENERATED FILE -->
+        <div style="display:grid; grid-template-columns:{{ twoCol }}; gap:14px; margin:0 0 16px;">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">File tree</div>
+            <pre style="margin:0; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.75; color:var(--code);">.phoxia/
+├─ <span style="color:var(--text);">project.yaml</span>
+└─ backups/
+<span style="color:var(--text);">AGENTS.md</span>
+<span style="color:var(--text);">CLAUDE.md</span></pre>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden;">
+            <div style="display:flex; align-items:center; gap:8px; padding:9px 13px; border-bottom:1px solid var(--border); background:var(--surface2);"><span style="width:8px; height:8px; border-radius:2px; background:var(--amber);"></span><span style="font-family:'JetBrains Mono',monospace; font-size:12px;">.phoxia/project.yaml</span><span style="margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); border:1px solid var(--border); padding:1px 7px; border-radius:999px;">generated</span></div>
+            <pre style="margin:0; padding:12px 14px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.7; color:var(--code); overflow-x:auto;"><span style="color:var(--violet);">name</span>: payments-api
+<span style="color:var(--violet);">profile</span>: phoxia/starter</pre>
+          </div>
+        </div>
+
+        <!-- DIFF -->
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin:0 0 16px;">
+          <div style="padding:8px 13px; border-bottom:1px solid var(--border); background:var(--surface2); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted);">Diff · AGENTS.md</div>
+          <pre style="margin:0; padding:12px 14px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.7; overflow-x:auto;"><span style="color:var(--muted);">  # Agents</span>
+<span style="background:color-mix(in srgb,#ff5f57 14%,transparent); color:#ff7a73; display:block;">- Scope: entire monorepo</span>
+<span style="background:color-mix(in srgb,#28c840 14%,transparent); color:#28c840; display:block;">+ Scope: payments-api only</span></pre>
+        </div>
+
+        <!-- WARNING + COMPAT + MIGRATION + SECURITY + DANGER -->
+        <div style="display:flex; gap:12px; background:color-mix(in srgb, var(--amber) 9%, var(--surface)); border:1px solid color-mix(in srgb, var(--amber) 30%, var(--border)); border-radius:12px; padding:14px 16px; margin:0 0 14px;"><span style="flex:0 0 auto; color:var(--amber); font-weight:700;">▲</span><div><strong style="display:block; font-size:13.5px; margin-bottom:2px;">Warning</strong><span style="font-size:13.5px; color:var(--muted);">Editing generated files by hand causes drift. Change the manifest and run <code style="font-family:'JetBrains Mono',monospace; font-size:0.85em; background:var(--surface2); padding:1px 5px; border-radius:5px;">phoxia sync</code>.</span></div></div>
+        <div style="display:flex; gap:12px; background:color-mix(in srgb, var(--amber) 9%, var(--surface)); border:1px solid color-mix(in srgb, var(--amber) 30%, var(--border)); border-radius:12px; padding:14px 16px; margin:0 0 14px;"><span style="flex:0 0 auto; color:var(--amber); font-weight:700;">⇄</span><div><strong style="display:block; font-size:13.5px; margin-bottom:2px;">Compatibility</strong><span style="font-size:13.5px; color:var(--muted);">One manifest drives both assistants: Claude Code via CLAUDE.md, Codex via AGENTS.md. Manifest schema <code style="font-family:'JetBrains Mono',monospace; font-size:0.85em; background:var(--surface2); padding:1px 5px; border-radius:5px;">kit.phoxia.org/v1</code>.</span></div></div>
+        <div style="display:flex; gap:12px; background:color-mix(in srgb, var(--violet) 9%, var(--surface)); border:1px solid color-mix(in srgb, var(--violet) 30%, var(--border)); border-radius:12px; padding:14px 16px; margin:0 0 14px;"><span style="flex:0 0 auto; color:var(--violet); font-weight:700;">⤴</span><div><strong style="display:block; font-size:13.5px; margin-bottom:2px;">Migration</strong><span style="font-size:13.5px; color:var(--muted);">Legacy <code style="font-family:'JetBrains Mono',monospace; font-size:0.85em; background:var(--surface2); padding:1px 5px; border-radius:5px;">phoxia.dev/v2</code> manifests upgrade with <code style="font-family:'JetBrains Mono',monospace; font-size:0.85em; background:var(--surface2); padding:1px 5px; border-radius:5px;">phoxia migrate</code>.</span></div></div>
+        <div style="display:flex; gap:12px; background:color-mix(in srgb, #3b82f6 9%, var(--surface)); border:1px solid color-mix(in srgb, #3b82f6 30%, var(--border)); border-radius:12px; padding:14px 16px; margin:0 0 14px;"><span style="flex:0 0 auto; color:#60a5fa; font-weight:700;">⛨</span><div><strong style="display:block; font-size:13.5px; margin-bottom:2px;">Security</strong><span style="font-size:13.5px; color:var(--muted);">Runs locally; source code is never uploaded and no telemetry is collected.</span></div></div>
+        <div style="display:flex; gap:12px; background:color-mix(in srgb, #ff5f57 10%, var(--surface)); border:1px solid color-mix(in srgb, #ff5f57 36%, var(--border)); border-radius:12px; padding:14px 16px; margin:0 0 22px;"><span style="flex:0 0 auto; color:#ff7a73; font-weight:700;">⨯</span><div><strong style="display:block; font-size:13.5px; margin-bottom:2px;">Danger</strong><span style="font-size:13.5px; color:var(--muted);"><code style="font-family:'JetBrains Mono',monospace; font-size:0.85em; background:var(--surface2); padding:1px 5px; border-radius:5px;">phoxia init --replace</code> overwrites managed files. Review the diff and keep the backup.</span></div></div>
+      </sc-if>
+
+      <!-- CLI REFERENCE -->
+      <sc-if value="{{ isCli }}">
+        <div style="display:grid; grid-template-columns:{{ refCols }}; gap:16px;">
+          <div style="min-width:0;">
+            <h2 id="s1" style="scroll-margin-top:70px; font-family:'JetBrains Mono',monospace; font-size:{{ h2Size }}; font-weight:600; margin:0 0 10px;">Synopsis</h2>
+            <pre style="margin:0 0 8px; background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; padding:13px 15px; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text); overflow-x:auto;">phoxia init [--profile &lt;slug&gt;] [--scope &lt;s&gt;] [--replace] [--dry-run]</pre>
+            <p style="margin:0 0 20px; color:var(--muted); font-size:13.5px;"><strong style="color:var(--text);">Purpose.</strong> Configure Claude Code and Codex in the current repository from a preset. Reads and writes files locally; nothing is executed remotely.</p>
+
+            <h2 style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; margin:0 0 10px;">Flags</h2>
+            <div style="border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:20px;">
+              <sc-for list="{{ flags }}" as="fl" hint-placeholder-count="4">
+                <div style="display:grid; grid-template-columns:{{ flagCols }}; gap:12px; padding:11px 14px; border-bottom:1px solid var(--border); background:{{ fl.bg }};">
+                  <code style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--amber);">{{ fl.name }}</code>
+                  <span style="font-size:13px; color:var(--muted);">{{ fl.desc }} <span style="color:var(--text);">Default: {{ fl.def }}.</span></span>
+                </div>
+              </sc-for>
+            </div>
+
+            <h2 style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; margin:0 0 10px;">Examples</h2>
+            <pre style="margin:0 0 20px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:13px 15px; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.8; color:var(--code); overflow-x:auto;"><span style="color:var(--muted);"># preview without writing</span>
+<span style="color:var(--amber);">$</span> phoxia init --dry-run
+<span style="color:var(--muted);"># take over managed files, with review</span>
+<span style="color:var(--amber);">$</span> phoxia init --replace</pre>
+
+            <h2 style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; margin:0 0 10px;">Exit codes</h2>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+              <div style="display:flex; gap:12px; font-size:13px;"><code style="font-family:'JetBrains Mono',monospace; color:#28c840; width:24px;">0</code><span style="color:var(--muted);">Success.</span></div>
+              <div style="display:flex; gap:12px; font-size:13px;"><code style="font-family:'JetBrains Mono',monospace; color:var(--amber); width:24px;">1</code><span style="color:var(--muted);">Validation failed; nothing written.</span></div>
+              <div style="display:flex; gap:12px; font-size:13px;"><code style="font-family:'JetBrains Mono',monospace; color:#ff7a73; width:24px;">2</code><span style="color:var(--muted);">Aborted at confirmation.</span></div>
+            </div>
+          </div>
+          <!-- side facts -->
+          <aside style="display:flex; flex-direction:column; gap:12px;">
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">At a glance</div>
+              <dl style="margin:0; display:flex; flex-direction:column; gap:9px; font-size:13px;">
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Destructive</dt><dd style="margin:0; color:var(--amber);">with --replace</dd></div>
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Confirmation</dt><dd style="margin:0;">required</dd></div>
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Introduced</dt><dd style="margin:0;">v1.0.0</dd></div>
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Deprecated</dt><dd style="margin:0; color:var(--muted);">—</dd></div>
+              </dl>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">Files affected</div>
+              <div style="display:flex; flex-direction:column; gap:6px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text);"><span>.phoxia/project.yaml</span><span>AGENTS.md</span><span>CLAUDE.md</span></div>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">Related</div>
+              <div style="display:flex; flex-direction:column; gap:7px; font-size:13px;"><a href="#" style="color:var(--amber); text-decoration:none;">phoxia doctor</a><a href="#" style="color:var(--amber); text-decoration:none;">phoxia sync</a><a href="#" style="color:var(--amber); text-decoration:none;">phoxia migrate</a></div>
+            </div>
+          </aside>
+        </div>
+      </sc-if>
+
+      <!-- CONFIG FIELD REFERENCE -->
+      <sc-if value="{{ isConfig }}">
+        <div style="display:grid; grid-template-columns:{{ refCols }}; gap:16px;">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+              <code style="font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--text); background:var(--surface2); border:1px solid var(--border); padding:5px 10px; border-radius:8px;">verification[]</code>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--violet); border:1px solid color-mix(in srgb,var(--violet) 40%,var(--border)); padding:2px 8px; border-radius:999px;">list&lt;string&gt;</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#28c840; border:1px solid color-mix(in srgb,#28c840 40%,var(--border)); padding:2px 8px; border-radius:999px;">required</span>
+            </div>
+            <p style="margin:0 0 20px; color:var(--muted); font-size:13.5px; max-width:64ch;">Checks that <code style="font-family:'JetBrains Mono',monospace; font-size:0.88em; background:var(--surface2); padding:1px 6px; border-radius:6px;">phoxia doctor</code> runs to confirm a change fits the project. Each entry maps to a named check.</p>
+
+            <h2 style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; margin:0 0 10px;">Allowed values</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;"><sc-for list="{{ allowed }}" as="v" hint-placeholder-count="4"><code style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text); background:var(--surface); border:1px solid var(--border); padding:4px 9px; border-radius:7px;">{{ v }}</code></sc-for></div>
+
+            <h2 style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; margin:0 0 10px;">Example</h2>
+            <pre style="margin:0 0 20px; background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; padding:13px 15px; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.7; color:var(--code); overflow-x:auto;"><span style="color:var(--violet);">verification</span>:
+  - lint
+  - typecheck
+  - test</pre>
+
+            <h2 style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; margin:0 0 10px;">Validation error</h2>
+            <pre style="margin:0 0 8px; background:color-mix(in srgb,#ff5f57 7%,var(--surface)); border:1px solid color-mix(in srgb,#ff5f57 30%,var(--border)); border-radius:10px; padding:13px 15px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.7; color:#ff9c96; overflow-x:auto;">✗ verification: expected list&lt;string&gt;, received string
+  at .phoxia/project.yaml:9</pre>
+          </div>
+          <aside style="display:flex; flex-direction:column; gap:12px;">
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">Field facts</div>
+              <dl style="margin:0; display:flex; flex-direction:column; gap:9px; font-size:13px;">
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Path</dt><dd style="margin:0; font-family:'JetBrains Mono',monospace; font-size:12px;">verification</dd></div>
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Default</dt><dd style="margin:0;">[] empty</dd></div>
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Inheritance</dt><dd style="margin:0;">profile → project</dd></div>
+                <div style="display:flex; justify-content:space-between; gap:10px;"><dt style="color:var(--muted);">Introduced</dt><dd style="margin:0;">v1.0.0</dd></div>
+              </dl>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">Related output</div>
+              <div style="display:flex; flex-direction:column; gap:7px; font-size:13px;"><a href="#" style="color:var(--amber); text-decoration:none;">Appears in AGENTS.md</a><a href="#" style="color:var(--amber); text-decoration:none;">Appears in CLAUDE.md</a><a href="#" style="color:var(--amber); text-decoration:none;">Read by phoxia doctor</a></div>
+            </div>
+          </aside>
+        </div>
+      </sc-if>
+
+      <!-- related docs / releases / RFCs -->
+      <div style="margin-top:34px; padding-top:24px; border-top:1px solid var(--border);">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:var(--muted); margin-bottom:14px;">Related</div>
+        <div style="display:grid; grid-template-columns:{{ relCols }}; gap:10px;">
+          <sc-for list="{{ related }}" as="r" hint-placeholder-count="3">
+            <a href="#" style="display:flex; flex-direction:column; gap:4px; text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:13px 15px;" style-hover="border-color:var(--border-strong); background:var(--surface2)"><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:{{ r.kindColor }}; border:1px solid {{ r.kindBorder }}; padding:1px 7px; border-radius:999px; width:fit-content;">{{ r.kind }}</span><span style="font-size:13.5px; font-weight:500;">{{ r.title }}</span></a>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- prev / next -->
+      <div style="display:grid; grid-template-columns:{{ pnCols }}; gap:12px; margin-top:22px;">
+        <a href="#" style="text-decoration:none; color:var(--text); border:1px solid var(--border); border-radius:12px; padding:14px 16px;" style-hover="border-color:var(--border-strong); background:var(--surface)"><span style="display:block; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:4px;">← Previous</span><span style="font-weight:600; font-size:14.5px;">{{ prevTitle }}</span></a>
+        <a href="#" style="text-decoration:none; color:var(--text); border:1px solid var(--border); border-radius:12px; padding:14px 16px; text-align:right;" style-hover="border-color:var(--border-strong); background:var(--surface)"><span style="display:block; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:4px;">Next →</span><span style="font-weight:600; font-size:14.5px;">{{ nextTitle }}</span></a>
+      </div>
+
+      <!-- feedback -->
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:22px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px;">
+        <span style="font-size:13.5px; color:var(--muted);">Was this page helpful?</span>
+        <div style="display:flex; gap:8px;"><button style="background:var(--surface2); border:1px solid var(--border); color:var(--text); font-size:13px; padding:6px 14px; border-radius:8px; cursor:pointer;" style-hover="border-color:#28c840">Yes</button><button style="background:var(--surface2); border:1px solid var(--border); color:var(--text); font-size:13px; padding:6px 14px; border-radius:8px; cursor:pointer;" style-hover="border-color:#ff7a73">No</button></div>
+        <a href="#" style="margin-left:auto; font-size:12.5px; color:var(--amber); text-decoration:none;">Open an issue on GitHub →</a>
+      </div>
+    </main>
+
+    <!-- RIGHT TOC -->
+    <sc-if value="{{ showInlineToc }}">
+      <aside style="flex:0 0 200px; position:sticky; top:57px; align-self:flex-start; padding:26px 22px 40px 8px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">On this page</div>
+        <div style="display:flex; flex-direction:column; gap:9px; border-left:1px solid var(--border); padding-left:14px;">
+          <sc-for list="{{ toc }}" as="t" hint-placeholder-count="3"><a href="{{ t.href }}" style="text-decoration:none; font-size:13px; color:{{ t.color }}; border-left:2px solid {{ t.bar }}; margin-left:-15px; padding-left:14px;" style-hover="color:var(--text)">{{ t.label }}</a></sc-for>
+        </div>
+        <div style="margin-top:22px; display:flex; flex-direction:column; align-items:flex-start; gap:8px;">
+          <img src="{{ luxSrc }}" alt="Lux" width="40" height="40" style="width:40px; height:40px; display:block;">
+          <span style="font-size:12px; color:var(--muted);">{{ luxHint }}</span>
+        </div>
+      </aside>
+    </sc-if>
+  </div>
+
+  <!-- NAV DRAWER -->
+  <sc-if value="{{ navDrawer }}">
+    <div style="position:absolute; inset:0; z-index:70;">
+      <div onClick="{{ closeDrawer }}" style="position:absolute; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(2px);"></div>
+      <div style="position:absolute; left:0; top:0; bottom:0; width:min(320px,86%); background:var(--bg); border-right:1px solid var(--border-strong); box-shadow:var(--shadow); overflow:auto; padding:16px 16px 40px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;"><div style="display:flex; align-items:center; gap:8px;"><span style="font-weight:700; font-size:15px;">Kit</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber); border:1px solid var(--border); padding:1px 6px; border-radius:5px;">v1.0.0</span></div><button aria-label="Close" onClick="{{ closeDrawer }}" style="background:var(--surface); border:1px solid var(--border); color:var(--text); width:32px; height:32px; border-radius:8px; cursor:pointer;">×</button></div>
+        <sc-for list="{{ nav }}" as="grp" hint-placeholder-count="4"><div style="margin-bottom:18px;"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:{{ grp.color }}; margin-bottom:8px;">{{ grp.label }}</div><div style="display:flex; flex-direction:column; gap:1px;"><sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="3"><a href="#" aria-current="{{ it.aria }}" style="display:block; text-decoration:none; font-size:14px; color:{{ it.color }}; background:{{ it.bg }}; border-left:2px solid {{ it.bar }}; padding:9px 12px; border-radius:0 7px 7px 0;">{{ it.title }}</a></sc-for></div></div></sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TOC DRAWER -->
+  <sc-if value="{{ tocDrawer }}">
+    <div style="position:absolute; inset:0; z-index:70;">
+      <div onClick="{{ closeDrawer }}" style="position:absolute; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(2px);"></div>
+      <div style="position:absolute; right:0; top:0; bottom:0; width:min(280px,82%); background:var(--bg); border-left:1px solid var(--border-strong); box-shadow:var(--shadow); overflow:auto; padding:18px 18px 40px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; text-transform:uppercase; color:var(--muted);">On this page</span><button aria-label="Close" onClick="{{ closeDrawer }}" style="background:var(--surface); border:1px solid var(--border); color:var(--text); width:32px; height:32px; border-radius:8px; cursor:pointer;">×</button></div>
+        <div style="display:flex; flex-direction:column; gap:12px; border-left:1px solid var(--border); padding-left:14px;"><sc-for list="{{ toc }}" as="t" hint-placeholder-count="3"><a href="{{ t.href }}" onClick="{{ closeDrawer }}" style="text-decoration:none; font-size:14px; color:{{ t.color }};">{{ t.label }}</a></sc-for></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1200},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;article&quot;,&quot;cli&quot;,&quot;config&quot;],&quot;default&quot;:&quot;article&quot;,&quot;tsType&quot;:&quot;'article'|'cli'|'config'&quot;},&quot;bp&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;lg&quot;,&quot;md&quot;,&quot;sm&quot;],&quot;default&quot;:&quot;lg&quot;,&quot;tsType&quot;:&quot;'lg'|'md'|'sm'&quot;},&quot;openDrawer&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;nav&quot;,&quot;toc&quot;],&quot;default&quot;:&quot;none&quot;,&quot;tsType&quot;:&quot;'none'|'nav'|'toc'&quot;}}">
+class Component extends DCLogic {
+  state = { theme:'System', system:'dark', themeOpen:false, langCode:'en', copyState:'idle', drawer:'init' };
+  componentDidMount(){ this._mq=window.matchMedia('(prefers-color-scheme: dark)'); this._onMq=()=>this.setState({system:this._mq.matches?'dark':'light'}); this._onMq(); this._mq.addEventListener('change',this._onMq); }
+  componentWillUnmount(){ if(this._mq) this._mq.removeEventListener('change',this._onMq); if(this._ct) clearTimeout(this._ct); }
+  eff(){ return this.state.theme==='System'?this.state.system:this.state.theme.toLowerCase(); }
+  drawerState(){ const bp=this.props.bp||'lg'; if(bp==='lg') return 'none'; if(this.state.drawer==='init') return this.props.openDrawer||'none'; return this.state.drawer; }
+  renderVals(){
+    const s=this.state; const bp=this.props.bp||'lg';
+    const variant=this.props.variant||'article';
+    const isArticle=variant==='article', isCli=variant==='cli', isConfig=variant==='config';
+    const stop=(e)=>e.stopPropagation();
+    const closeMenus=()=>this.setState({themeOpen:false});
+    const THEMES=[['System','⌘'],['Light','☀'],['Dark','☾']];
+    const themes=THEMES.map(([label,icon])=>({label,icon,bg:label===s.theme?'var(--surface2)':'transparent',pick:()=>this.setState({theme:label,themeOpen:false})}));
+    const themeIcon=s.theme==='Light'?'☀':s.theme==='Dark'?'☾':'⌘';
+
+    const NAV=[
+      {label:'Core concepts',color:'#f59e0b',items:[['Project context',false],['Project manifest',false],['Verification',false]]},
+      {label:'Configuration',color:'#8f45a6',items:[['Project configuration',variant==='config'],['Profiles',false],['Workflows',false]]},
+      {label:'Reference',color:'#6d28d9',items:[['CLI reference',variant==='cli'],['Configuration schema',variant==='config'],['Generated files',false],['Exit codes',false]]},
+      {label:'Operate',color:'#7c4bbf',items:[['Doctor',false],['Sync',false],['Migration',false]]}
+    ];
+    if(variant==='article') NAV[0].items[1][1]=true;
+    const nav=NAV.map(g=>({label:g.label,color:g.color,items:g.items.map(([title,active])=>({title,aria:active?'page':'false',color:active?'var(--text)':'var(--muted)',bg:active?'var(--surface2)':'transparent',bar:active?'var(--amber)':'transparent'}))}));
+
+    const TOCS={
+      article:[['Overview','#s1'],['Steps','#s2'],['Verify','#s3']],
+      cli:[['Synopsis','#s1'],['Flags','#s2'],['Examples','#s3']],
+      config:[['Field','#s1'],['Allowed values','#s2'],['Example','#s3']]
+    };
+    const toc=(TOCS[variant]||TOCS.article).map(([label,href],i)=>({label,href,color:i===0?'var(--text)':'var(--muted)',bar:i===0?'var(--amber)':'transparent'}));
+
+    const META={
+      article:{crumb1:'Core concepts',title:'Project configuration',lead:'Structure the manifest that both Claude Code and Codex read before proposing a change.',readTime:'6 min read',prev:'Concepts',next:'Profiles & Workflows',lux:'assets/lux/lux-explaining.svg',luxHint:'Follow the steps in order.'},
+      cli:{crumb1:'Reference',title:'phoxia init',lead:'Configure Claude Code and Codex in the current repository from a preset.',readTime:'Reference',prev:'CLI reference',next:'phoxia doctor',lux:'assets/lux/lux-focused.svg',luxHint:'Flags are listed with defaults.'},
+      config:{crumb1:'Reference',title:'verification',lead:'The list of checks phoxia doctor runs to confirm a change fits the project.',readTime:'Reference',prev:'identity',next:'conventions',lux:'assets/lux/lux-focused.svg',luxHint:'Required field; see allowed values.'}
+    };
+    const m=META[variant]||META.article;
+
+    const flags=[
+      {name:'--profile <slug>',desc:'Official preset to configure from.',def:'phoxia/starter'},
+      {name:'--scope <s>',desc:'user, workspace or repo.',def:'repo'},
+      {name:'--replace',desc:'Overwrite managed files after review.',def:'off'},
+      {name:'--dry-run',desc:'Preview changes without writing.',def:'off'}
+    ].map((f,i)=>({...f,bg:i%2?'var(--surface)':'transparent'}));
+    const allowed=['lint','typecheck','test','build','custom:<name>'];
+
+    const rel={kind:'docs',kindColor:'var(--amber)',kindBorder:'color-mix(in srgb,var(--amber) 40%,var(--border))'};
+    const rfc={kind:'rfc',kindColor:'var(--violet)',kindBorder:'color-mix(in srgb,var(--violet) 40%,var(--border))'};
+    const relz={kind:'release',kindColor:'#28c840',kindBorder:'color-mix(in srgb,#28c840 40%,var(--border))'};
+    const related=[
+      {title:'Generated files reference',...rel},
+      {title:'RFC 014 · Manifest schema v1',...rfc},
+      {title:'Phoxia Kit 1.0.0',...relz}
+    ];
+
+    const copyCmd=()=>{ const cmd='npx phoxia-devkit init --profile phoxia/starter'; const ok=()=>{this.setState({copyState:'ok'});clearTimeout(this._ct);this._ct=setTimeout(()=>this.setState({copyState:'idle'}),1600);}; const fail=()=>{this.setState({copyState:'fail'});clearTimeout(this._ct);this._ct=setTimeout(()=>this.setState({copyState:'idle'}),2400);}; try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(cmd).then(ok,fail);}else{fail();} }catch(e){fail();} };
+
+    const drawer=this.drawerState();
+    return {
+      effectiveTheme:this.eff(), stop, closeMenus,
+      gutter: bp==='sm'?'16px':(bp==='md'?'22px':'clamp(20px,3vw,32px)'),
+      mainPad: bp==='sm'?'24px 18px 40px':(bp==='md'?'32px 26px 48px':'38px 44px 64px'),
+      mainMax: (isCli||isConfig)?'900px':'760px',
+      h1Size: bp==='sm'?'28px':(bp==='md'?'34px':'40px'),
+      h2Size: bp==='sm'?'19px':'22px',
+      leadSize: bp==='sm'?'15px':'17px',
+      twoCol: bp==='sm'?'1fr':'1fr 1fr',
+      refCols: bp==='lg'?'1fr 240px':'1fr',
+      flagCols: bp==='sm'?'1fr':'180px 1fr',
+      relCols: bp==='sm'?'1fr':'repeat(3,1fr)',
+      pnCols: bp==='sm'?'1fr':'1fr 1fr',
+      themes, themeIcon, themeOpen:s.themeOpen, toggleTheme:()=>this.setState({themeOpen:!s.themeOpen}),
+      langBadge: s.langCode==='pt-BR'?'PT':'EN',
+      nav, toc, related, flags, allowed,
+      isArticle, isCli, isConfig,
+      showDeprecated:false,
+      crumb1:m.crumb1, title:m.title, lead:m.lead, readTime:m.readTime, prevTitle:m.prev, nextTitle:m.next,
+      luxSrc:m.lux, luxHint:m.luxHint,
+      showInlineNav: bp==='lg',
+      showInlineToc: bp==='lg' || bp==='md',
+      showMenuBtn: bp!=='lg',
+      showTocBtn: bp==='sm',
+      copyCmd, copyLabel: s.copyState==='ok'?'copied ✓':s.copyState==='fail'?'select & ⌘C':'copy', copyColor: s.copyState==='ok'?'var(--amber)':'var(--muted)',
+      openNav:()=>this.setState({drawer:'nav'}), openToc:()=>this.setState({drawer:'toc'}), closeDrawer:()=>this.setState({drawer:'none'}),
+      navDrawer: drawer==='nav', tocDrawer: drawer==='toc'
+    };
+  }
+}
+</script>
+</body>
+</html>
