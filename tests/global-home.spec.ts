@@ -5,11 +5,13 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page).toHaveTitle("Phoxia • Docs");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Documentation");
   await expect(page.getByRole("link", { name: /Phoxia Kit/ })).toHaveAttribute("href", "/kit");
-  await expect(page.locator(".product")).toHaveCount(5);
-  await expect(page.locator(".product .metadata")).toHaveCount(5);
-  await expect(page.getByText("1 documented", { exact: true })).toBeVisible();
-  await expect(page.getByText("Available", { exact: true })).toHaveCount(1);
-  await expect(page.locator(".product").getByText("Coming soon", { exact: true })).toHaveCount(8);
+  await expect(page.locator(".product")).toHaveCount(4);
+  await expect(page.locator(".product .metadata")).toHaveCount(4);
+  await expect(page.getByText("2 documented", { exact: true })).toBeVisible();
+  await expect(page.getByText("Available", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("Planned", { exact: true })).toHaveCount(4);
+  await expect(page.getByRole("link", { name: /Phoxia Auditlog/ })).toHaveAttribute("href", "/auditlog");
+  await expect(page.locator("main")).not.toContainText(/Phoxia ID|Phoxia Archive/);
   await expect(page.getByLabel("Product version")).toHaveCount(0);
   await expect(page.getByText("Search coming soon", { exact: true })).toBeVisible();
   await expect(page.locator("kbd")).toHaveCount(0);
@@ -18,9 +20,10 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page.locator("footer")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Shared documentation" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
-  await expect(page.locator(".shared .disabled")).toHaveCount(9);
-  await expect(page.locator(".shared .disabled").getByText("Coming soon", { exact: true })).toHaveCount(9);
+  await expect(page.getByRole("link", { name: "Getting started with Phoxia" })).toHaveAttribute("href", "/getting-started");
   await expect(page.locator(".activity .activity-item")).toHaveCount(4);
+  await expect(page.locator(".activity")).toContainText("Kit v1.0.2");
+  await expect(page.locator(".activity")).toContainText("Auditlog v0.1.0");
 });
 
 test("placeholder routes are deployable", async ({ page }) => {
@@ -34,9 +37,9 @@ test("placeholder routes are deployable", async ({ page }) => {
 test("menus expose selection and close with Escape or outside click", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Language").click();
-  await expect(page.getByRole("link", { name: /English English/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "English", exact: true })).toHaveAttribute("aria-current", "page");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: /English English/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "English", exact: true })).toHaveCount(0);
 
   await page.getByLabel("Theme").click();
   await expect(page.getByRole("button", { name: "System", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -67,8 +70,9 @@ test("header derives the active locale from the route", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(page.getByLabel("Language")).toContainText("PT-BR");
   await page.getByLabel("Language").click();
-  await expect(page.getByRole("link", { name: /Português do Brasil/ })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("link", { name: /English English/ })).not.toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Português", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "English", exact: true })).not.toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Documentação");
 });
 
 test("English routes declare en-US", async ({ page }) => {
@@ -92,5 +96,14 @@ test("blocked storage does not stop theme hydration or listeners", async ({ page
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByLabel("Language").click();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: /English English/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "English", exact: true })).toHaveCount(0);
+});
+
+test("getting started is a real localized route", async ({ page }) => {
+  await page.goto("/getting-started");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Getting started with Phoxia");
+  await expect(page.getByRole("link", { name: /Start with Phoxia Kit/ })).toHaveAttribute("href", "/kit");
+  await page.goto("/pt-BR/getting-started");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Começando com a Phoxia");
+  await expect(page.getByRole("link", { name: /Começar com o Phoxia Kit/ })).toHaveAttribute("href", "/pt-BR/kit");
 });

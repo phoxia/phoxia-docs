@@ -51,3 +51,11 @@ test("mobile plan and summary flow vertically", async ({ page }, testInfo) => {
   await expect(page.locator(".quick-layout")).toHaveCSS("display", "flex");
   await expect(page.locator(".quick-layout")).toHaveCSS("flex-direction", "column");
 });
+
+test("Portuguese Quick Start translates controls without changing the real command", async ({ page }) => {
+  await page.goto("/pt-BR/kit/1.0.2/quick-start");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Planeje a configuração do Phoxia DevKit");
+  await expect(page.getByRole("button", { name: "Somente Codex" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Redefinir plano" })).toBeVisible();
+  await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init");
+});
