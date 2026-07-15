@@ -3,21 +3,29 @@ import { expect, test } from "@playwright/test";
 test("Quick Start is a truthful read-only ten-step plan", async ({ page }) => {
   await page.goto("/kit/quickstart");
   await expect(page).toHaveTitle("Phoxia • Kit Quick Start");
+  await expect(page.locator(".version")).toHaveText("Kit v1.0.2");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan your Phoxia DevKit setup");
   await expect(page.locator(".step")).toHaveCount(10);
   await expect(page.getByText("Nothing runs in this browser. Run this command locally.", { exact: true })).toBeVisible();
   await expect(page.getByText(".phoxia/backups/", { exact: true })).toBeVisible();
   await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init");
   await expect(page.locator("main")).not.toContainText(/--home|--authoritative|--strict-plugins|--enable-layer/);
+  await page.goto("/kit/1.0.0/quick-start");
+  await expect(page.locator(".version")).toHaveText("Kit v1.0.0");
 });
 
 test("documented choices update only supported flags and reset", async ({ page }) => {
   await page.goto("/kit/quickstart");
+  const plan = page.locator(".plan");
+  const planWidth = (await plan.boundingBox())!.width;
   await page.getByRole("button", { name: "Codex only" }).click();
   await page.getByRole("button", { name: "Work", exact: true }).click();
   await page.getByRole("button", { name: "Update managed configuration" }).click();
   await page.getByRole("button", { name: "Vendor skills locally" }).click();
   await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init --targets codex --profile work --mode update --vendor-skills");
+  const command = page.locator(".command code");
+  expect(await command.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  expect((await plan.boundingBox())!.width).toBeCloseTo(planWidth, 0);
   await page.getByRole("button", { name: "Reset plan" }).click();
   await expect(page.locator(".command code")).toHaveText("npx @phoxia/devkit init");
 });
