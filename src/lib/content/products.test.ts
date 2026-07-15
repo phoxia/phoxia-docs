@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
 import { docsHref, getDocument, getProduct, getVersion, localeHref, parseDocsPath, products } from "./products.ts";
 
@@ -39,4 +41,13 @@ test("resolves revisions only through the selected release manifest", () => {
 
 test("latestVersion is always the final published manifest", () => {
   for (const product of products) assert.equal(product.latestVersion, product.versions.at(-1)?.version);
+});
+
+test("all catalog sources exist and stay inside content", () => {
+  for (const product of products) for (const revision of Object.values(product.revisions)) {
+    for (const translation of Object.values(revision.translations)) {
+      assert.ok(translation.source.startsWith("content/"));
+      assert.ok(existsSync(resolve(translation.source)), translation.source);
+    }
+  }
 });

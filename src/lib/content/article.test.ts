@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadArticle, renderMarkdown } from "./article.ts";
 
-test("missing Portuguese article falls back to English", () => {
-  const result = loadArticle("installation", "pt-BR");
-  assert.equal(result?.article.locale, "en");
-  assert.equal(result?.fallback, true);
+test("released Portuguese articles load without fallback", () => {
+  const result = loadArticle("kit", "1.0.2", "installation", "pt-BR");
+  assert.equal(result?.translation.title, "Instalação");
+  assert.equal(result?.fallback, false);
 });
 
 test("Markdown output is sanitized and exposes headings", () => {
@@ -61,6 +61,13 @@ test("renders both real Markdown table shapes semantically", () => {
 });
 
 test("the two catalog articles with tables render table markup", () => {
-  assert.match(loadArticle("failure-abuse-recovery", "en")!.html, /<table>/);
-  assert.match(loadArticle("technology-decision-matrix", "en")!.html, /<table>/);
+  assert.match(loadArticle("kit", "1.0.2", "failure-abuse-recovery", "en")!.html, /<table>/);
+  assert.match(loadArticle("kit", "1.0.2", "technology-decision-matrix", "en")!.html, /<table>/);
+});
+
+test("loads the selected product version and locale without fallback", () => {
+  const result = loadArticle("auditlog", "0.1.0", "installation", "pt-BR");
+  assert.equal(result?.translation.title, "Instalação");
+  assert.equal(result?.fallback, false);
+  assert.match(result?.html ?? "", /phoxia-auditlog/);
 });

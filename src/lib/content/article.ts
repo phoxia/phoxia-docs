@@ -1,9 +1,17 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { articles, type ArticleMeta } from "./catalog.ts";
+import { getDocument, getProduct, type DocumentRevision, type Locale, type TranslationSource } from "./products.ts";
 
 export interface Heading { id: string; label: string; level: number }
-export interface LoadedArticle { article: ArticleMeta; fallback: boolean; html: string; headings: Heading[] }
+export interface LoadedArticle {
+  article: DocumentRevision & TranslationSource;
+  translation: TranslationSource;
+  product: string;
+  version: string;
+  fallback: boolean;
+  html: string;
+  headings: Heading[];
+}
 
 const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const inline = (value: string) => escape(value)
@@ -66,10 +74,17 @@ export function renderMarkdown(markdown: string): { html: string; headings: Head
   return { html: out.join("\n"), headings };
 }
 
-export function loadArticle(slug: string, locale: string): LoadedArticle | undefined {
-  const exact = articles.find((item) => item.slug === slug && item.locale === locale);
-  const article = exact ?? articles.find((item) => item.slug === slug && item.locale === "en");
-  if (!article) return;
-  const rendered = renderMarkdown(readFileSync(resolve(article.source), "utf8"));
-  return { article, fallback: locale !== "en" && !exact, ...rendered };
+export function loadArticle(product: string, version: string, slug: string, locale: Locale): LoadedArticle | undefined;
+export function loadArticle(slug: string, locale: Locale): LoadedArticle | undefined;
+export function loadArticle(productOrSlug: string, versionOrLocale: string, selectedSlug?: string, selectedLocale?: Locale): LoadedArticle | undefined {
+  const legacy = selectedSlug === undefined;
+  const product = legacy ? "kit" : productOrSlug;
+  const version = legacy ? getProduct("kit")!.latestVersion : versionOrLocale;
+  const slug = legacy ? productOrSlug : selectedSlug;
+  const locale = legacy ? versionOrLocale as Locale : selectedLocale!;
+  const document = getDocument(product, version, slug);
+  if (!document) return;
+  const translation = document.translations[locale] ?? document.translations.en;
+  const rendered = document.kind === "quickstart" ? { html: "", headings: [] } : renderMarkdown(readFileSync(resolve(translation.source), "utf8"));
+  return { article: { ...document, ...translation }, translation, product, version, fallback: !document.translations[locale], ...rendered };
 }
