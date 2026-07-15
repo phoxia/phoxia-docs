@@ -1,7 +1,9 @@
 <script lang="ts">
   import { docsHref, products, type Locale } from "$lib/content/products";
   import type { PublicRfc } from "$lib/content/rfcs";
-  let { locale = "en", rfcs = [] } = $props<{ locale?: Locale; rfcs?: PublicRfc[] }>();
+  let { locale: requestedLocale = "en", rfcs: requestedRfcs = [] } = $props<{ locale?: Locale; rfcs?: PublicRfc[] }>();
+  const locale: Locale = $derived(requestedLocale);
+  const rfcs: PublicRfc[] = $derived(requestedRfcs);
   const pt = $derived(locale === "pt-BR");
   type ActivityKind = "release" | "rfc";
   let query = $state("");
@@ -14,7 +16,7 @@
       title: `${product.navName} v${release.version}`,
       description: release.version === product.latestVersion ? (pt ? "Versão estável atual" : "Current stable release") : (pt ? "Documentação arquivada" : "Archived documentation")
     }))),
-    ...rfcs.map((rfc) => {
+    ...rfcs.map((rfc: PublicRfc) => {
       const translation = rfc.translations[locale] ?? rfc.translations.en;
       return { kind: "rfc" as const, date: rfc.updated, href: `${pt ? "/pt-BR" : ""}/rfcs/${rfc.slug}`, title: `${rfc.number} · ${translation.title}`, description: translation.abstract };
     })
