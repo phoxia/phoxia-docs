@@ -30,6 +30,21 @@ test("an unclosed fence remains escaped code through end of input", () => {
   assert.doesNotMatch(result.html, /<img/);
 });
 
+test("renders labeled consoles without inserting a blank source line", () => {
+  const result = renderMarkdown("```bash terminal · macOS / Linux\n$ phoxia doctor\n```");
+  assert.match(result.html, /class="code-header"/);
+  assert.match(result.html, />terminal · macOS \/ Linux</);
+  assert.match(result.html, /<pre><code class="language-bash">\$ phoxia doctor/);
+  assert.doesNotMatch(result.html, /<code[^>]*>\n/);
+});
+
+test("renders approved callouts and keeps their content escaped", () => {
+  const result = renderMarkdown("> [!SECURITY]\n> Never upload <script>alert(1)</script>.");
+  assert.match(result.html, /class="callout security"/);
+  assert.match(result.html, /&lt;script&gt;/);
+  assert.doesNotMatch(result.html, /<script>/);
+});
+
 test("duplicate and symbol-only headings receive unique non-empty IDs", () => {
   const result = renderMarkdown("# Repeat\n## Repeat\n## 🎉\n## 🎉");
   assert.deepEqual(result.headings.map(({ id }) => id), ["repeat", "repeat-2", "section", "section-2"]);

@@ -23,10 +23,28 @@ export function renderMarkdown(markdown: string): { html: string; headings: Head
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (line.startsWith("```")) {
-      flush(); const language = line.slice(3).trim(); const code: string[] = [];
+      flush();
+      const fence = /^```([^\s]*)\s*(.*)$/.exec(line);
+      const language = fence?.[1] ?? "";
+      const suppliedLabel = fence?.[2]?.trim() ?? "";
+      const label = suppliedLabel || (["bash", "sh", "shell", "powershell"].includes(language) ? "Terminal" : language === "diff" ? "Diff" : "Code");
+      const code: string[] = [];
       while (++index < lines.length && !lines[index].startsWith("```")) code.push(lines[index]);
       const raw = code.join("\n");
-      out.push(`<div class="code-block"><button type="button" class="copy-code" data-code="${escape(raw)}" aria-label="Copy code">Copy</button><pre><code${language ? ` class="language-${escape(language)}"` : ""}>${escape(raw)}</code></pre></div>`);
+      out.push(`<div class="code-block"><div class="code-header"><span>${escape(label)}</span><button type="button" class="copy-code" data-code="${escape(raw)}" aria-label="Copy code">Copy</button></div><pre><code${language ? ` class="language-${escape(language)}"` : ""}>${escape(raw)}</code></pre></div>`);
+      continue;
+    }
+    const callout = /^>\s*\[!(NOTE|TIP|WARNING|COMPATIBILITY|MIGRATION|SECURITY|DANGER)\]\s*(.*)$/.exec(line);
+    if (callout) {
+      flush();
+      const body = callout[2] ? [callout[2]] : [];
+      while (index + 1 < lines.length) {
+        const continuation = /^>\s?(.*)$/.exec(lines[index + 1]);
+        if (!continuation) break;
+        body.push(continuation[1]);
+        index++;
+      }
+      out.push(`<aside class="callout ${callout[1].toLowerCase()}"><p>${inline(body.join(" "))}</p></aside>`);
       continue;
     }
     if (line.includes("|") && /^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*$/.test(lines[index + 1] ?? "")) {
