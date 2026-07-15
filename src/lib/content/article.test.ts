@@ -23,6 +23,18 @@ test("unsafe links stay visible without becoming links", () => {
   assert.match(result.html, /Mail/);
 });
 
+test("renders public web, root-relative and fragment links", () => {
+  const result = renderMarkdown("[Web](https://phoxia.org) [Docs](/kit/1.0.2/skills-reference#phoxia-dev) [Section](#core-skills)");
+  assert.match(result.html, /href="https:\/\/phoxia\.org" rel="noreferrer"/);
+  assert.match(result.html, /href="\/kit\/1\.0\.2\/skills-reference#phoxia-dev"/);
+  assert.match(result.html, /href="#core-skills"/);
+});
+
+test("rejects protocol-relative and executable links", () => {
+  const result = renderMarkdown("[Remote](//example.com) [Run](javascript:alert(1)) [Data](data:text/html,bad)");
+  assert.doesNotMatch(result.html, /href=/);
+});
+
 test("an unclosed fence remains escaped code through end of input", () => {
   const result = renderMarkdown("```html\n<img src=x onerror=alert(1)>");
   assert.match(result.html, /<pre>/);

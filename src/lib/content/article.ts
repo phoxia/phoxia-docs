@@ -21,7 +21,10 @@ const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<",
 const inline = (value: string) => escape(value)
   .replace(/`([^`]+)`/g, "<code>$1</code>")
   .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noreferrer">$1</a>');
+  .replace(
+    /\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/(?!\/)[^\s)]*|#[a-zA-Z0-9_-]+))\)/g,
+    (_, label: string, href: string) => `<a href="${href}"${href.startsWith("http") ? ' rel="noreferrer"' : ""}>${label}</a>`
+  );
 const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function renderMarkdown(markdown: string): { html: string; headings: Heading[] } {
