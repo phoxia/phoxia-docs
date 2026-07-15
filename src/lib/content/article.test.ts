@@ -83,3 +83,12 @@ test("loads the selected product version and locale without fallback", () => {
   assert.equal(result?.fallback, false);
   assert.match(result?.html ?? "", /phoxia-auditlog/);
 });
+
+test("loaded articles expose stable provenance and reading time", () => {
+  const result = loadArticle("kit", "1.0.2", "installation", "en")!;
+  assert.ok(result.readMinutes >= 1);
+  assert.equal(result.archived, false);
+  assert.equal(result.updated, "2026-07-14");
+  assert.equal(result.sourceUrl, "https://github.com/phoxia/phoxia-docs/blob/main/content/kit/revisions/1.0.0/en/INSTALLATION.md");
+  assert.equal(loadArticle("kit", "1.0.0", "installation", "en")!.archived, true);
+});

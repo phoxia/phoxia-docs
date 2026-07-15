@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { getDocument, getProduct, type DocumentRevision, type Locale, type TranslationSource } from "./products.ts";
+import { getDocument, getProduct, getVersion, type DocumentRevision, type Locale, type TranslationSource } from "./products.ts";
 
 export interface Heading { id: string; label: string; level: number }
 export interface LoadedArticle {
@@ -9,6 +9,10 @@ export interface LoadedArticle {
   product: string;
   version: string;
   fallback: boolean;
+  readMinutes: number;
+  sourceUrl: string;
+  updated: string;
+  archived: boolean;
   html: string;
   headings: Heading[];
 }
@@ -90,6 +94,17 @@ export function loadArticle(productOrSlug: string, versionOrLocale: string, sele
   const document = getDocument(product, version, slug);
   if (!document) return;
   const translation = document.translations[locale] ?? document.translations.en;
-  const rendered = document.kind === "quickstart" ? { html: "", headings: [] } : renderMarkdown(readFileSync(resolve(translation.source), "utf8"));
-  return { article: { ...document, ...translation }, translation, product, version, fallback: !document.translations[locale], ...rendered };
+  const release = getVersion(product, version)!;
+  const markdown = readFileSync(resolve(translation.source), "utf8");
+  const rendered = document.kind === "quickstart" ? { html: "", headings: [] } : renderMarkdown(markdown);
+  if (rendered.html.startsWith("<h1")) rendered.html = rendered.html.replace(/^<h1 id="[^"]+">.*?<\/h1>\n?/, "");
+  return {
+    article: { ...document, ...translation }, translation, product, version,
+    fallback: !document.translations[locale],
+    readMinutes: Math.max(1, Math.ceil((markdown.match(/\S+/g)?.length ?? 0) / 220)),
+    sourceUrl: `https://github.com/phoxia/phoxia-docs/blob/main/${translation.source}`,
+    updated: release.date,
+    archived: release.status === "archived",
+    ...rendered
+  };
 }

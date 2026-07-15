@@ -22,6 +22,13 @@ test("article renders sanitized Markdown and accessible copy", async ({ page }) 
   await expect(page.locator("article script")).toHaveCount(0);
 });
 
+test("articles expose provenance, public source and truthful feedback links", async ({ page }) => {
+  await page.goto("/kit/1.0.2/installation");
+  await expect(page.locator(".article-meta")).toContainText("v1.0.2");
+  await expect(page.getByRole("link", { name: "View source" })).toHaveAttribute("href", /github\.com\/phoxia\/phoxia-docs\/blob\/main/);
+  await expect(page.getByRole("link", { name: "Report issue" })).toHaveAttribute("href", /github\.com\/phoxia\/phoxia-docs\/issues\/new/);
+});
+
 test("Portuguese article route renders its exact translation", async ({ page }) => {
   await page.goto("/pt-BR/kit/1.0.2/installation");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
