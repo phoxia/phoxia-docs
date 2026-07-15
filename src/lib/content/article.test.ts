@@ -38,6 +38,18 @@ test("renders labeled consoles without inserting a blank source line", () => {
   assert.doesNotMatch(result.html, /<code[^>]*>\n/);
 });
 
+test("classifies terminal, output, diff and file fences without changing source", () => {
+  const terminal = renderMarkdown("```bash terminal\n$ phxdk doctor\n```");
+  const output = renderMarkdown("```text output\nReady\n```");
+  const diff = renderMarkdown("```diff changes\n+added\n```");
+  const file = renderMarkdown("```yaml .phoxia/project.yaml\nname: demo\n```");
+  assert.match(terminal.html, /data-kind="terminal"/);
+  assert.match(output.html, /data-kind="output"/);
+  assert.match(diff.html, /data-kind="diff"/);
+  assert.match(file.html, /data-kind="file"/);
+  assert.match(file.html, /data-code="name: demo"/);
+});
+
 test("renders approved callouts and keeps their content escaped", () => {
   const result = renderMarkdown("> [!SECURITY]\n> Never upload <script>alert(1)</script>.");
   assert.match(result.html, /class="callout security"/);

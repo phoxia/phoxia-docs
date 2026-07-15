@@ -36,10 +36,15 @@ export function renderMarkdown(markdown: string): { html: string; headings: Head
       const language = fence?.[1] ?? "";
       const suppliedLabel = fence?.[2]?.trim() ?? "";
       const label = suppliedLabel || (["bash", "sh", "shell", "powershell"].includes(language) ? "Terminal" : language === "diff" ? "Diff" : "Code");
+      const kind = ["bash", "sh", "shell", "powershell"].includes(language) ? "terminal"
+        : suppliedLabel.toLowerCase() === "output" ? "output"
+        : language === "diff" ? "diff"
+        : suppliedLabel.includes(".") ? "file"
+        : "code";
       const code: string[] = [];
       while (++index < lines.length && !lines[index].startsWith("```")) code.push(lines[index]);
       const raw = code.join("\n");
-      out.push(`<div class="code-block"><div class="code-header"><span>${escape(label)}</span><button type="button" class="copy-code" data-code="${escape(raw)}" aria-label="Copy code">Copy</button></div><pre><code${language ? ` class="language-${escape(language)}"` : ""}>${escape(raw)}</code></pre></div>`);
+      out.push(`<div class="code-block" data-kind="${kind}"><div class="code-header"><span>${escape(label)}</span><button type="button" class="copy-code" data-code="${escape(raw)}" aria-label="Copy code">Copy</button></div><pre><code${language ? ` class="language-${escape(language)}"` : ""}>${escape(raw)}</code></pre></div>`);
       continue;
     }
     const callout = /^>\s*\[!(NOTE|TIP|WARNING|COMPATIBILITY|MIGRATION|SECURITY|DANGER)\]\s*(.*)$/.exec(line);
