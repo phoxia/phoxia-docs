@@ -37,7 +37,9 @@ Product documentation uses explicit versions in the path:
 /pt-BR/auditlog/0.1.0
 ```
 
-Unversioned product routes redirect to the latest stable version for that product. The redirect preserves the locale. Existing unversioned Kit article routes redirect to the equivalent article in the latest stable version.
+Unversioned product routes redirect to the latest published version for that product. The redirect preserves the locale. Existing unversioned Kit article routes redirect to the equivalent article in the latest published version.
+
+`/<product>/latest` is a second convenience alias for the product's latest published version. It also redirects to the exact canonical version URL, including locale and article when present. The catalog declares one `latestVersion` per product, and validation requires it to equal the last published version in that product manifest.
 
 The version selector changes the URL. It keeps the current article when that article exists in the target version and otherwise opens the target version overview with an explicit availability notice.
 
@@ -56,6 +58,8 @@ https://changelog.phoxia.org/pt-BR/kit/releases/1.0.2
 ```
 
 Release JSON keeps one canonical English `docsUrl`. A shared Changelog URL helper derives the localized URL at render time for both release cards and release details. It localizes only URLs owned by `docs.phoxia.org`; third-party documentation URLs remain unchanged.
+
+Changelog derives a `latest` badge from its release catalog for the newest release of each product. The badge is not stored in release JSON, so publishing a newer release moves it automatically.
 
 The Auditlog 0.1.0 release record changes its primary `docsUrl` from docs.rs to `https://docs.phoxia.org/auditlog/0.1.0` when the new page is available. The docs.rs API reference remains linked from the Auditlog documentation.
 
@@ -135,9 +139,11 @@ Unit coverage validates:
 
 Browser coverage validates:
 
-- unversioned redirects to the latest stable release
+- unversioned redirects to the latest published release
+- `/latest` aliases redirecting to the exact latest version
 - product, version, locale and article preservation
 - Changelog-to-Docs links preserving release version and locale
+- one derived Changelog `latest` badge per product
 - the exact compact language options
 - grouped navigation and mobile drawers
 - code beginning on its first line
