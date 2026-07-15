@@ -83,6 +83,12 @@ export function renderMarkdown(markdown: string): { html: string; headings: Head
   return { html: out.join("\n"), headings };
 }
 
+export function renderDocumentMarkdown(markdown: string): { html: string; headings: Heading[] } {
+  const rendered = renderMarkdown(markdown);
+  if (rendered.html.startsWith("<h1")) rendered.html = rendered.html.replace(/^<h1 id="[^"]+">.*?<\/h1>\n?/, "");
+  return rendered;
+}
+
 export function loadArticle(product: string, version: string, slug: string, locale: Locale): LoadedArticle | undefined;
 export function loadArticle(slug: string, locale: Locale): LoadedArticle | undefined;
 export function loadArticle(productOrSlug: string, versionOrLocale: string, selectedSlug?: string, selectedLocale?: Locale): LoadedArticle | undefined {
@@ -96,8 +102,7 @@ export function loadArticle(productOrSlug: string, versionOrLocale: string, sele
   const translation = document.translations[locale] ?? document.translations.en;
   const release = getVersion(product, version)!;
   const markdown = readFileSync(resolve(translation.source), "utf8");
-  const rendered = document.kind === "quickstart" ? { html: "", headings: [] } : renderMarkdown(markdown);
-  if (rendered.html.startsWith("<h1")) rendered.html = rendered.html.replace(/^<h1 id="[^"]+">.*?<\/h1>\n?/, "");
+  const rendered = document.kind === "quickstart" ? { html: "", headings: [] } : renderDocumentMarkdown(markdown);
   return {
     article: { ...document, ...translation }, translation, product, version,
     fallback: !document.translations[locale],

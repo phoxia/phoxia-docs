@@ -4,6 +4,12 @@ import adapter from "@sveltejs/adapter-static";
 const config = {
   kit: {
     adapter: adapter({ pages: "build", assets: "build", strict: true }),
+    prerender: {
+      handleUnseenRoutes: ({ routes, message }) => {
+        const emptyPublicCatalogRoutes = new Set(["/rfcs/[rfc]", "/pt-BR/rfcs/[rfc]"]);
+        if (routes.some((route) => !emptyPublicCatalogRoutes.has(route))) throw new Error(message);
+      }
+    }
   },
 };
 
