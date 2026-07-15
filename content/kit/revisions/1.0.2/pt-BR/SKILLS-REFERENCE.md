@@ -69,3 +69,85 @@ phxdk init --vendor-skills
 ```
 
 O sync pode remover uma cópia local redundante somente quando ela é idêntica à global. Uma cópia conflitante é reportada, nunca substituída silenciosamente.
+
+## Detalhes das skills
+
+### phoxia-core-language
+
+**Objetivo:** Carregar orientação concisa somente para linguagens e frameworks detectados no repositório.
+
+**Use quando:** Implementar, revisar, depurar ou otimizar código específico da stack.
+
+**Limite:** Não instala ferramentas, não converte a stack e não substitui instruções do repositório.
+
+### phoxia-dev
+
+**Objetivo:** Planejar, implementar, depurar, revisar, testar ou otimizar software a partir das evidências do repositório.
+
+**Use quando:** Entregar uma feature, correção ou avaliação técnica dentro do pedido atual.
+
+**Limite:** O modo escolhido não amplia o escopo nem a autoridade concedida pelo usuário.
+
+### phoxia-devkit
+
+**Objetivo:** Identificar e coordenar o fluxo Phoxia correto e suas skills de apoio.
+
+**Use quando:** Iniciar ou continuar setup, feature, correção, revisão, docs, operações, release ou handoff.
+
+**Limite:** O roteamento não autoriza mudanças alheias, publicação ou deploy.
+
+### phoxia-docs
+
+**Objetivo:** Criar e atualizar documentação de sistema, dados, operações, ADR, Feature Record e changelog com base em evidências.
+
+**Use quando:** Um registro durável precisa ser criado, sincronizado ou verificado contra drift.
+
+**Limite:** Preserva decisões aprovadas e reporta drift sem alterar autoridade ou governança silenciosamente.
+
+### phoxia-handoff
+
+**Objetivo:** Registrar objetivo, estado atual, decisões, arquivos, verificações, riscos e próxima ação exata.
+
+**Use quando:** O trabalho pausa, muda de responsável ou precisa de um ponto durável de continuação.
+
+**Limite:** Registra estado útil, não raciocínio oculto, e não declara conclusão sem verificação.
+
+### phoxia-project
+
+**Objetivo:** Fazer brainstorm, guiar, inicializar, sincronizar, auditar e documentar trabalho no nível do projeto.
+
+**Use quando:** Escopo, setup, modelos de dados, prontidão jurídica ou decisões amplas estão envolvidos.
+
+**Limite:** Brainstorm produz proposta; scaffolding começa somente depois da aprovação do escopo.
+
+### phoxia-release
+
+**Objetivo:** Analisar, preparar ou verificar uma release semântica independente, incluindo compatibilidade, migração e rollback.
+
+**Use quando:** Um contrato publicado ou uma versão pode mudar.
+
+**Limite:** Análise e preparação não autorizam tag, publicação ou deploy.
+
+### phoxia-ui
+
+**Objetivo:** Transformar evidência aprovada de Figma, HTML ou screenshot em contrato visual e verificação por screenshot.
+
+**Use quando:** Responsividade, acessibilidade ou fidelidade visual precisam ser implementadas ou revisadas.
+
+**Limite:** Baselines exigem evidência aprovada e não são substituídas apenas para fazer uma comparação passar.
+
+### phoxia-open
+
+**Objetivo:** Manter padrões Phoxia, RFCs, eventos Pulse, contratos e prontidão open source.
+
+**Use quando:** O perfil Phoxia ou a governança aberta entre domínios está explicitamente no escopo.
+
+**Limite:** Não impõe suposições de produto Phoxia ou open source a outros perfis.
+
+### phoxia-specialist
+
+**Objetivo:** Configurar ou auditar projetos proprietários, internos, de clientes, source-available e dual-license.
+
+**Use quando:** Restrições de propriedade, redistribuição ou uso comercial precisam ser explícitas.
+
+**Limite:** Regras de código restrito não são tratadas como prontidão open source.

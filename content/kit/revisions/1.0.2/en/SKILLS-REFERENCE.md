@@ -69,3 +69,85 @@ phxdk init --vendor-skills
 ```
 
 Project sync can prune a redundant local copy only when it is identical to the global skill. A conflicting local copy is reported instead of silently replaced.
+
+## Skill details
+
+### phoxia-core-language
+
+**Purpose:** Load concise guidance only for languages and frameworks detected in the repository.
+
+**Use when:** Implementing, reviewing, debugging or optimizing stack-specific code.
+
+**Boundary:** It does not install tools, convert the stack or replace repository instructions.
+
+### phoxia-dev
+
+**Purpose:** Plan, implement, debug, review, test or optimize software from repository evidence.
+
+**Use when:** Delivering a feature, fix or technical assessment within the current request.
+
+**Boundary:** Its mode does not broaden the user's scope or authority.
+
+### phoxia-devkit
+
+**Purpose:** Identify and coordinate the correct Phoxia workflow and supporting skills.
+
+**Use when:** Starting or continuing setup, feature, fix, review, docs, operations, release or handoff work.
+
+**Boundary:** Routing work never grants permission for unrelated changes, publishing or deployment.
+
+### phoxia-docs
+
+**Purpose:** Create and update system, data, operations, ADR, Feature Record and changelog documentation from evidence.
+
+**Use when:** A durable record must be created, synchronized or checked for drift.
+
+**Boundary:** It preserves approved decisions and reports drift instead of silently changing authority or governance.
+
+### phoxia-handoff
+
+**Purpose:** Record the objective, current state, decisions, files, verification, risks and exact next action.
+
+**Use when:** Work pauses, changes owner or needs a durable continuation point.
+
+**Boundary:** A handoff records useful state, not hidden reasoning, and does not claim unverified completion.
+
+### phoxia-project
+
+**Purpose:** Brainstorm, guide, bootstrap, synchronize, audit and document project-level work.
+
+**Use when:** Scope, setup, data models, legal readiness or project-wide decisions are involved.
+
+**Boundary:** Brainstorming produces a proposal; scaffolding begins only after the scope is approved.
+
+### phoxia-release
+
+**Purpose:** Analyze, prepare or verify an independent semantic release, including compatibility, migration and rollback.
+
+**Use when:** A published contract or version may change.
+
+**Boundary:** Analysis and preparation do not authorize tagging, publishing or deployment.
+
+### phoxia-ui
+
+**Purpose:** Turn approved Figma, HTML or screenshot evidence into a visual contract and screenshot verification.
+
+**Use when:** Responsive behavior, accessibility or visual fidelity must be implemented or reviewed.
+
+**Boundary:** Baselines require approved evidence and are not replaced merely to make a comparison pass.
+
+### phoxia-open
+
+**Purpose:** Maintain Phoxia standards, RFCs, Pulse events, contracts and open-source readiness.
+
+**Use when:** The Phoxia profile or cross-domain open governance is explicitly in scope.
+
+**Boundary:** It does not impose Phoxia product or open-source assumptions on other profiles.
+
+### phoxia-specialist
+
+**Purpose:** Configure or audit proprietary, internal, client-owned, source-available and dual-license projects.
+
+**Use when:** Ownership, redistribution or commercial-use restrictions must be explicit.
+
+**Boundary:** Restricted-source rules are not treated as open-source readiness.

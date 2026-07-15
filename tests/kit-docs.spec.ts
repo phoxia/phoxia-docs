@@ -182,3 +182,43 @@ test("documentation shell follows the desktop, tablet and mobile layout contract
   const drawer = page.getByRole("dialog", { name: "Documentation navigation" });
   await expect(drawer.locator(".context-selectors details")).toHaveCount(2);
 });
+
+test("latest Skills guide explains every skill and links to exact behavior", async ({ page }) => {
+  await page.goto("/kit/1.0.2/how-to-use-skills");
+  await expect(page.getByRole("heading", { level: 2, name: "Choose a core skill" })).toBeVisible();
+  await expect(page.locator("article table tbody tr td:first-child code")).toHaveCount(10);
+  const exactBehavior = page.getByRole("link", { name: "Exact behavior" }).first();
+  await expect(exactBehavior).toHaveAttribute("href", "/kit/1.0.2/skills-reference#phoxia-devkit");
+  await exactBehavior.click();
+  await expect(page).toHaveURL(/\/kit\/1\.0\.2\/skills-reference#phoxia-devkit$/);
+  await expect(page.getByRole("heading", { level: 3, name: "phoxia-devkit" })).toBeVisible();
+});
+
+test("latest Governance guide is scannable while its archived revision stays immutable", async ({ page }) => {
+  await page.goto("/kit/1.0.2/rfc-governance");
+  await expect(page.getByRole("columnheader", { name: "Applies when" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "RFC analysis" })).toBeVisible();
+
+  await page.goto("/kit/1.0.1/rfc-governance");
+  await expect(page.getByRole("columnheader", { name: "Applies when" })).toHaveCount(0);
+  await expect(page.locator("article")).toContainText("Draft RFCs have a slug and no number.");
+});
+
+test("latest Project lifecycle starts with a chooser while its archive preserves the original flow", async ({ page }) => {
+  await page.goto("/kit/1.0.2/project-lifecycle");
+  await expect(page.getByRole("heading", { level: 2, name: "Choose a workflow" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Project flow" })).toHaveAttribute("href", "/kit/1.0.2/workflow-reference#project-flow");
+
+  await page.goto("/kit/1.0.1/project-lifecycle");
+  await expect(page.getByRole("heading", { level: 2, name: "Choose a workflow" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "Brainstorm" })).toBeVisible();
+});
+
+test("Portuguese guided Skills route keeps its localized reference path", async ({ page }) => {
+  await page.goto("/pt-BR/kit/1.0.2/how-to-use-skills");
+  await expect(page.getByRole("heading", { level: 2, name: "Escolha uma skill principal" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Comportamento exato" }).first()).toHaveAttribute(
+    "href",
+    "/pt-BR/kit/1.0.2/skills-reference#phoxia-devkit"
+  );
+});

@@ -6,13 +6,13 @@ Use o workflow mais específico que corresponda à intenção atual. A aprovaç�
 
 | Intenção | Comece com | Resultado esperado | Fluxo exato |
 |---|---|---|---|
-| Encontrar o próximo passo | `$phoxia-devkit project guide` | Próxima ação baseada em evidências | [Fluxo do projeto](/pt-BR/kit/1.0.2/workflow-reference#project-flow) |
-| Entregar uma funcionalidade | `$phoxia-devkit feature start` | Escopo, registro, implementação e verificação | [Fluxo de feature e correção](/pt-BR/kit/1.0.2/workflow-reference#feature-and-fix-flow) |
-| Corrigir um defeito | `$phoxia-devkit fix start` | Reprodução, teste de regressão e correção da causa raiz | [Fluxo de feature e correção](/pt-BR/kit/1.0.2/workflow-reference#feature-and-fix-flow) |
-| Avaliar risco ou correção | `$phoxia-devkit review change` | Evidências, confiança e decisões pendentes | [Fluxo de revisão](/pt-BR/kit/1.0.2/workflow-reference#review-flow) |
-| Atualizar registros duráveis | `$phoxia-devkit docs check` | Documentação e registros alinhados às evidências | [Fluxo de documentação](/pt-BR/kit/1.0.2/workflow-reference#documentation-flow) |
-| Preparar um release | `$phoxia-devkit release analyze` | Recomendação de versão, compatibilidade e rollback | [Fluxo de release](/pt-BR/kit/1.0.2/workflow-reference#release-flow) |
-| Operar ou transferir trabalho | `$phoxia-devkit operate readiness` ou `handoff` | Evidência operacional ou estado durável de continuação | [Operações e handoff](/pt-BR/kit/1.0.2/workflow-reference#operations-and-handoff) |
+| Encontrar o próximo passo | `$phoxia-devkit project guide` | Próxima ação baseada em evidências | [Fluxo do projeto](/pt-BR/kit/1.0.2/workflow-reference#fluxo-de-projeto) |
+| Entregar uma funcionalidade | `$phoxia-devkit feature start` | Escopo, registro, implementação e verificação | [Fluxo de feature e correção](/pt-BR/kit/1.0.2/workflow-reference#fluxo-de-feature-e-corre-o) |
+| Corrigir um defeito | `$phoxia-devkit fix start` | Reprodução, teste de regressão e correção da causa raiz | [Fluxo de feature e correção](/pt-BR/kit/1.0.2/workflow-reference#fluxo-de-feature-e-corre-o) |
+| Avaliar risco ou correção | `$phoxia-devkit review change` | Evidências, confiança e decisões pendentes | [Fluxo de revisão](/pt-BR/kit/1.0.2/workflow-reference#fluxo-de-revis-o) |
+| Atualizar registros duráveis | `$phoxia-devkit docs check` | Documentação e registros alinhados às evidências | [Fluxo de documentação](/pt-BR/kit/1.0.2/workflow-reference#fluxo-de-documenta-o) |
+| Preparar um release | `$phoxia-devkit release analyze` | Recomendação de versão, compatibilidade e rollback | [Fluxo de release](/pt-BR/kit/1.0.2/workflow-reference#fluxo-de-release) |
+| Operar ou transferir trabalho | `$phoxia-devkit operate readiness` ou `handoff` | Evidência operacional ou estado durável de continuação | [Operações e handoff](/pt-BR/kit/1.0.2/workflow-reference#opera-es-e-handoff) |
 
 ## Brainstorm
 
