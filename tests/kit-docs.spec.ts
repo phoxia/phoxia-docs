@@ -1,14 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("Kit home exposes all real documentation", async ({ page }) => {
+test("Kit home exposes all real documentation", async ({ page }, testInfo) => {
   await page.goto("/kit");
   await expect(page).toHaveURL(/\/kit\/1\.0\.2$/);
   await expect(page).toHaveTitle("Phoxia • Kit");
   await expect(page.getByRole("heading", { level: 1, name: "Build with project context" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Kit documentation" }).locator(".article-link")).toHaveCount(24);
-  await expect(page.getByRole("link", { name: "Command reference", exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Skills reference", exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Installation", exact: true }).first()).toHaveAttribute("href", "/kit/1.0.2/installation");
+  if (testInfo.project.name === "mobile") await page.getByRole("button", { name: "Open documentation navigation" }).click();
+  const scope = testInfo.project.name === "mobile" ? page.getByRole("dialog", { name: "Documentation navigation" }) : page.locator(".layout > aside");
+  const nav = scope.getByRole("navigation", { name: "Kit documentation" });
+  await expect(nav.locator(".article-link")).toHaveCount(24);
+  await expect(nav.getByRole("link", { name: "Command reference", exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Skills reference", exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Installation", exact: true })).toHaveAttribute("href", "/kit/1.0.2/installation");
 });
 
 test("article renders sanitized Markdown and accessible copy", async ({ page }) => {
@@ -31,16 +34,19 @@ test("Portuguese Kit index is deployable and keeps localized article links", asy
   expect(response?.status()).toBe(200);
   await expect(page).toHaveURL(/\/pt-BR\/kit\/1\.0\.2$/);
   await expect(page).toHaveTitle("Phoxia • Kit");
-  await expect(page.getByRole("link", { name: "Instalação", exact: true }).first()).toHaveAttribute("href", "/pt-BR/kit/1.0.2/installation");
+  await expect(page.locator('main a[href="/pt-BR/kit/1.0.2/installation"]').first()).toContainText("Instalação");
 });
 
-test("left navigation version and header locale controls preserve the article", async ({ page }) => {
+test("left navigation version and header locale controls preserve the article", async ({ page }, testInfo) => {
   await page.goto("/kit/1.0.1/installation");
-  const version = page.getByRole("navigation", { name: "Kit documentation" }).getByLabel("Product version");
+  if (testInfo.project.name === "mobile") await page.getByRole("button", { name: "Open documentation navigation" }).click();
+  const scope = testInfo.project.name === "mobile" ? page.getByRole("dialog", { name: "Documentation navigation" }) : page.locator(".docs-layout > .left");
+  const nav = scope.getByRole("navigation", { name: "Kit documentation" });
+  const version = nav.getByLabel("Product version");
   await expect(version).toContainText("Kit v1.0.1");
   await version.click();
-  await expect(page.locator(".versions a")).toHaveText(["v1.0.2latest", "v1.0.1", "v1.0.0"]);
-  await page.getByRole("link", { name: "v1.0.2", exact: true }).click();
+  await expect(nav.locator(".versions a")).toHaveText(["v1.0.2latest", "v1.0.1", "v1.0.0"]);
+  await nav.getByRole("link", { name: "v1.0.2", exact: true }).click();
   await expect(page).toHaveURL(/\/kit\/1\.0\.2\/installation$/);
   await page.getByLabel("Language").click();
   await page.getByRole("link", { name: "Português", exact: true }).click();
