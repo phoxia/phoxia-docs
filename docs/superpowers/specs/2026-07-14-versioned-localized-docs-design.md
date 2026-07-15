@@ -1,0 +1,137 @@
+# Versioned and localized documentation design
+
+Status: approved
+
+Date: 2026-07-14
+
+## Outcome
+
+Make Phoxia Docs easy to follow, visually match the approved Kit references, expose immutable product documentation by version in canonical URLs, and provide complete English and Brazilian Portuguese content.
+
+The first supported product versions are:
+
+- Phoxia DevKit 1.0.0, 1.0.1 and 1.0.2
+- Phoxia Auditlog 0.1.0
+
+## Evidence and current gaps
+
+The current portal has one English-only Kit catalog, Portuguese routes that fall back to English, and a hard-coded `v1.0.0` label. Its article renderer applies 42 pixels of top padding to code blocks so the absolute Copy button does not overlap the code. This makes consoles appear to skip the first line. The mobile layout places the full documentation navigation before the article.
+
+The approved visual references are:
+
+- `KitArticle.dc.html`, SHA-256 `a16a8789a275bb98f727cedae53538b1a795d198aeace771c48aeb7a84e8bf5b`
+- `KitDocsHome.dc.html`, SHA-256 `108cc51514e9ec0d7b1aee80cd9110f756c9556561220a1b76073f52f3ccb2f5`
+
+Release evidence exists in `phoxia-changelog`. Product documentation and manifests exist in `phoxia-kits/devkit`. Auditlog 0.1.0 evidence exists in the crate manifest, public API, README, changelog and Feature Record in `phoxia-auditlog`.
+
+## Canonical URLs
+
+Product documentation uses explicit versions in the path:
+
+```text
+/kit/1.0.2
+/kit/1.0.2/installation
+/pt-BR/kit/1.0.2
+/pt-BR/kit/1.0.2/installation
+/auditlog/0.1.0
+/pt-BR/auditlog/0.1.0
+```
+
+Unversioned product routes redirect to the latest stable version for that product. The redirect preserves the locale. Existing unversioned Kit article routes redirect to the equivalent article in the latest stable version.
+
+The version selector changes the URL. It keeps the current article when that article exists in the target version and otherwise opens the target version overview with an explicit availability notice.
+
+The language selector preserves product, version and article. English remains on the unprefixed route and Brazilian Portuguese uses `/pt-BR`.
+
+## Content model
+
+A single typed catalog owns products, stable versions, version manifests, navigation groups and document revisions. A document revision contains an explicit translation object:
+
+```ts
+translations: {
+  en: { title, description, source },
+  "pt-BR": { title, description, source }
+}
+```
+
+Long content remains in Markdown files referenced by `source`. This keeps translation metadata explicit without placing long prose inside TypeScript or JSON strings.
+
+Each released product version points to a frozen manifest of document revision identifiers. Unchanged versions may reference the same immutable revision. Changed content receives a new revision, so newer documentation cannot silently alter an older release.
+
+The initial catalog requires both supported locales for every global page and every released document. The renderer retains an explicit English fallback for future incomplete translations, but no initial page intentionally relies on it.
+
+## Content provenance
+
+Kit 1.0.0 uses the documentation baseline created before the 1.0.1 and 1.0.2 changes. Kit 1.0.1 adds only documentation-governance behavior supported by its release record and managed project instructions. Kit 1.0.2 adds only release tooling and manifest-integrity behavior supported by its changelog, package manifest and scripts.
+
+Auditlog 0.1.0 covers installation, quick start, configuration, macros, data model, operation, failure behavior and security boundaries. Claims and examples must be supported by the 0.1.0 crate source, README, changelog or Feature Record.
+
+Facts, evidence and limitations remain distinct. Missing historical behavior is declared instead of inferred.
+
+## Visual contract
+
+The implementation follows the approved references for typography, spacing, surfaces, borders, light and dark colors, grouped navigation and responsive structure.
+
+The documentation header contains product context, version, language and theme controls. The language dropdown contains only `English` and `Português`, with a compact content-sized surface.
+
+The left navigation is grouped and color-coded. Product-version homes show a beginner path and category cards. Articles include breadcrumbs, a summary, version metadata, a table of contents, related navigation and previous/next links.
+
+On narrow viewports, documentation navigation and the table of contents use drawers. The article remains the primary content and is not preceded by the complete sidebar.
+
+## Rich documentation blocks
+
+The existing safe Markdown renderer remains the rendering boundary. It gains the smallest syntax needed for the approved reference:
+
+- terminal commands and expected output
+- notes, tips, warnings, security, compatibility, migration and danger callouts
+- file trees and generated-file examples
+- diffs
+
+Every code or console block has a separate header bar. Its label stays on the left and Copy is positioned on the right. The `pre` content begins with normal 14-pixel padding, so the first source line is always the first visible code line.
+
+Copy retains the accessible live status and manual-selection fallback already covered by tests.
+
+## Global localization
+
+The same translation-object rule applies to the global home, Quick Start, RFC placeholders, headers, navigation labels, notices, metadata and error copy. Locale changes preserve the equivalent route whenever it exists.
+
+## Failure handling
+
+Unknown products, versions and articles return the existing localized 404 behavior. Invalid catalog entries fail validation during tests and builds. Missing source files fail the build. A missing target article during version switching opens the target overview and explains the availability difference.
+
+Clipboard denial selects the code and announces the manual copy action. Blocked theme storage continues to use the system theme without preventing navigation.
+
+## Accessibility and responsiveness
+
+All interactive controls remain keyboard reachable and expose their expanded or selected state. Menus close on Escape and outside interaction. Focus indication, reduced motion, semantic headings, table headers, live copy status and minimum touch targets are preserved.
+
+Desktop, tablet and mobile screenshots use the same viewports as the existing Playwright configuration: 1440 by 900, 768 by 1024 and 390 by 844.
+
+## Verification
+
+Unit coverage validates:
+
+- product, version and document identity uniqueness
+- stable-version targets
+- complete English and Brazilian Portuguese translations
+- valid local sources and immutable revision references
+- Markdown sanitization and rich block rendering
+
+Browser coverage validates:
+
+- unversioned redirects to the latest stable release
+- product, version, locale and article preservation
+- the exact compact language options
+- grouped navigation and mobile drawers
+- code beginning on its first line
+- Copy positioned at the right of the console header
+- clipboard fallback and live status
+- deployable localized routes for every released version
+
+Visual verification records baseline and implementation screenshots at identical viewports and does not replace a baseline merely to make a test pass.
+
+The full completion gate is `npm run verify`.
+
+## Deliberate exclusions
+
+Search and feedback controls are excluded because their approved design and real behavior are not available yet. No inactive or decorative controls are added. The versioned catalog allows them to be introduced later without changing the URL or content model.
