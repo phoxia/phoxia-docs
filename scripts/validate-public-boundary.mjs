@@ -11,7 +11,7 @@ async function walk(directory) {
   }
 }
 await walk(root);
-const forbidden = [/RFC Vault/i, /RFC-\d+/i, /\/home\/dev-luch/i, /\/media\/dev-luch/i];
+const forbidden = [/\.\.\/rfcs/i, /RFC Vault/i, /Vault-only/i, /private RFC/i, /RFC-\d+/i, /\/home\/dev-luch/i, /\/media\/dev-luch/i, /file:\/\//i];
 for (const file of files) {
   const content = await readFile(file, "utf8");
   for (const pattern of forbidden) if (pattern.test(content)) throw new Error(`Public boundary violation in ${file}: ${pattern}`);
