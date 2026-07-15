@@ -24,7 +24,7 @@ test("global Docs has products but no global version", async ({ page }) => {
   await expect(page.locator("main")).not.toContainText(/Phoxia ID|Phoxia Archive/);
   await expect(page.getByLabel("Product version")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Search all documentation" })).toBeVisible();
-  await expect(page.locator("kbd")).toHaveText("⌘K");
+  await expect(page.getByRole("button", { name: "Search all documentation" }).locator("kbd")).toHaveText("⌘K");
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await expect(page.getByText(/RFC \d+/)).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
@@ -40,6 +40,17 @@ test("global home exposes the search trigger and lists only catalog products as 
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Search all documentation" })).toHaveAttribute("data-search-open", "");
   await expect(page.locator(".product:not(.planned)")).toHaveCount(2);
+});
+
+test("search opens from keyboard and navigates public results", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Search documentation" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("searchbox").fill("project configuration");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/kit\/1\.0\.2\/project-configuration$/);
 });
 
 test("placeholder routes are deployable", async ({ page }) => {

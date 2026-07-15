@@ -4,7 +4,8 @@
   import manifest from "@phoxia/lux/manifest.webmanifest?url";
   import "../app.css";
   import Header from "$lib/components/Header.svelte";
-  let { children } = $props();
+  import SearchDialog from "$lib/components/SearchDialog.svelte";
+  let { children, data } = $props();
 </script>
 
 <svelte:head>
@@ -16,3 +17,4 @@
 
 <Header />
 {@render children()}
+<SearchDialog entries={data.searchEntries} />

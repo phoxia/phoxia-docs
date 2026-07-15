@@ -4,6 +4,7 @@
   import Github from "lucide-svelte/icons/github";
   import Monitor from "lucide-svelte/icons/monitor";
   import Moon from "lucide-svelte/icons/moon";
+  import Search from "lucide-svelte/icons/search";
   import Sun from "lucide-svelte/icons/sun";
   import { page } from "$app/state";
   import { localeHref } from "$lib/content/products";
@@ -62,6 +63,7 @@
       <strong>Phoxia Docs</strong><span class="domain">docs.phoxia.org</span>
     </a>
     <nav aria-label="Utility navigation">
+      <button class="search-trigger" aria-label={isPtBR ? "Buscar documentação" : "Search documentation"} data-search-open><Search size={15} /><span>{isPtBR ? "Buscar" : "Search"}</span><kbd>⌘K</kbd></button>
       <div class="menu">
         <button aria-label="Language" aria-expanded={languageOpen} onclick={() => { languageOpen = !languageOpen; themeOpen = false; }}><span class="accent">{locale === "pt-BR" ? "PT-BR" : "EN"}</span><ChevronDown size={12} /></button>
         {#if languageOpen}<div class="popover language"><a class:selected={locale === "en"} aria-current={locale === "en" ? "page" : undefined} href={englishPath}>English</a><a class:selected={locale === "pt-BR"} aria-current={locale === "pt-BR" ? "page" : undefined} href={portuguesePath}>Português</a></div>{/if}
@@ -86,6 +88,7 @@
   nav { gap: 8px; }
   .menu { position: relative; }
   button, .github { gap: 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; padding: 6px 9px; border-radius: 9px; cursor: pointer; text-decoration: none; }
+  .search-trigger kbd{font:9px "JetBrains Mono",monospace;color:var(--muted)}
   .github { color: var(--text); font-size: 13px; padding-inline: 11px; }
   button:hover, .github:hover { color: var(--text); border-color: var(--border-strong); }
   .accent { color: var(--amber); font: 12px "JetBrains Mono", monospace; }
@@ -96,5 +99,5 @@
   .language { width: max-content; min-width: 126px; }
   .themes { width: 150px; }
   .themes button { justify-content: flex-start; }
-  @media (max-width: 600px) { .domain, .github { display: none; } .bar { padding-inline: 20px; } }
+  @media (max-width: 700px) { .domain, .github, .search-trigger span, .search-trigger kbd { display: none; } .bar { padding-inline: 20px; } }
 </style>
