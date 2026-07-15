@@ -59,6 +59,20 @@ const kitBase = [
 ];
 
 const kitGovernance = revision("kit-documentation-governance-r1", "documentation-governance", "governance", "1.0.1", "1.0.1", "DOCUMENTATION-GOVERNANCE", ["Documentation governance", "When to update documentation and decision records."], ["Governança da documentação", "Quando atualizar documentação e registros de decisão."]);
+const kitGuided = [
+  revision("kit-how-to-use-skills-r2", "how-to-use-skills", "workflows", "1.0.2", "1.0.2", "HOW-TO-USE-SKILLS", ["Skills", "Choose the right Phoxia skill and continue into exact reference."], ["Skills", "Escolha a skill Phoxia correta e continue para a referência exata."]),
+  revision("kit-project-lifecycle-r2", "project-lifecycle", "workflows", "1.0.2", "1.0.2", "PROJECT-LIFECYCLE", ["Project lifecycle", "Choose a workflow, then follow the project from discovery through operation."], ["Ciclo de vida do projeto", "Escolha um workflow e acompanhe o projeto da descoberta à operação."]),
+  revision("kit-visual-fidelity-r2", "visual-fidelity", "workflows", "1.0.2", "1.0.2", "VISUAL-FIDELITY", ["Visual fidelity", "Move from approved reference to verified visual result."], ["Fidelidade visual", "Avance da referência aprovada ao resultado visual verificado."]),
+  revision("kit-documentation-standard-r2", "documentation-standard", "governance", "1.0.2", "1.0.2", "DOCUMENTATION-STANDARD", ["Documentation standard", "Choose the durable documentation owned by a project."], ["Padrão de documentação", "Escolha a documentação durável mantida pelo projeto."]),
+  revision("kit-failure-abuse-recovery-r2", "failure-abuse-recovery", "governance", "1.0.2", "1.0.2", "FAILURE-ABUSE-RECOVERY", ["Failure, abuse and recovery", "Analyze significant feature failure and recovery before release."], ["Falhas, abuso e recuperação", "Analise falhas e recuperação de funcionalidades significativas antes do release."]),
+  revision("kit-global-legal-readiness-r2", "global-legal-readiness", "governance", "1.0.2", "1.0.2", "GLOBAL-LEGAL-READINESS", ["Global legal readiness", "Identify legal engineering questions without claiming compliance."], ["Prontidão jurídica global", "Identifique questões jurídicas de engenharia sem alegar conformidade."]),
+  revision("kit-project-naming-r2", "project-naming", "governance", "1.0.2", "1.0.2", "PROJECT-NAMING", ["Naming", "Apply stable application, package and page names."], ["Nomenclatura", "Aplique nomes estáveis para aplicações, pacotes e páginas."]),
+  revision("kit-rfc-governance-r2", "rfc-governance", "governance", "1.0.2", "1.0.2", "RFC-GOVERNANCE", ["RFC, ADR and Feature Record governance", "Choose the correct durable decision record by scope."], ["Governança de RFC, ADR e Feature Record", "Escolha o registro durável correto de acordo com o escopo."]),
+  revision("kit-documentation-governance-r2", "documentation-governance", "governance", "1.0.2", "1.0.2", "DOCUMENTATION-GOVERNANCE", ["Documentation governance", "Keep public behavior and durable records synchronized."], ["Governança da documentação", "Mantenha comportamento público e registros duráveis sincronizados."])
+];
+const guidedBySlug = new Map(kitGuided.map((item) => [item.slug, item]));
+const kitLatestBase = kitBase.map((item) => guidedBySlug.get(item.slug) ?? item);
+const kitLatestGovernance = guidedBySlug.get(kitGovernance.slug) ?? kitGovernance;
 const kitIntegrity = revision("kit-package-integrity-r1", "package-integrity", "release", "1.0.2", "1.0.2", "PACKAGE-INTEGRITY", ["Package integrity", "Release manifests, checksums and maintainer approval."], ["Integridade do pacote", "Manifestos de release, checksums e aprovação do mantenedor."]);
 const kitReference = [
   revision("kit-command-reference-r1", "command-reference", "reference", "1.0.2", "1.0.2", "COMMAND-REFERENCE", ["Command reference", "Every CLI command, AI workflow command, option and phxdk alias."], ["Referência de comandos", "Todos os comandos do CLI, comandos de fluxo com IA, opções e o alias phxdk."]),
@@ -92,11 +106,11 @@ const kit: ProductDocs = {
     ["release", "#f97316", "Release", "Release", "Publish and verify releases."]
     ,["reference", "#ef4444", "Reference", "Referência", "Look up exact commands, skills and integration contracts."]
   ]),
-  revisions: Object.fromEntries([...kitBase, kitGovernance, kitIntegrity, ...kitReference].map((item) => [item.id, item])),
+  revisions: Object.fromEntries([...kitBase, kitGovernance, ...kitGuided, kitIntegrity, ...kitReference].map((item) => [item.id, item])),
   versions: [
     { version: "1.0.0", date: "2026-07-13", status: "archived", documents: kitBase.map(({ id }) => id) },
     { version: "1.0.1", date: "2026-07-14", status: "archived", documents: [...kitBase.map(({ id }) => id), kitGovernance.id] },
-    { version: "1.0.2", date: "2026-07-14", status: "stable", documents: [...kitBase.map(({ id }) => id), kitGovernance.id, kitIntegrity.id, ...kitReference.map(({ id }) => id)] }
+    { version: "1.0.2", date: "2026-07-14", status: "stable", documents: [...kitLatestBase.map(({ id }) => id), kitLatestGovernance.id, kitIntegrity.id, ...kitReference.map(({ id }) => id)] }
   ]
 };
 

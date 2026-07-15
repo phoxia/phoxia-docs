@@ -57,6 +57,16 @@ test("latest Kit release includes the complete operational reference", () => {
   assert.deepEqual(["command-reference", "skills-reference", "profile-reference", "workflow-reference", "visual-fidelity-reference", "plugins-and-integrations"].filter((slug) => !slugs.includes(slug)), []);
 });
 
+test("guided revisions affect only the latest Kit manifest", () => {
+  assert.equal(getDocument("kit", "1.0.0", "how-to-use-skills")?.id, "kit-how-to-use-skills-r1");
+  assert.equal(getDocument("kit", "1.0.0", "project-lifecycle")?.id, "kit-project-lifecycle-r1");
+  assert.equal(getDocument("kit", "1.0.1", "rfc-governance")?.id, "kit-rfc-governance-r1");
+  assert.equal(getDocument("kit", "1.0.2", "how-to-use-skills")?.id, "kit-how-to-use-skills-r2");
+  assert.equal(getDocument("kit", "1.0.2", "project-lifecycle")?.id, "kit-project-lifecycle-r2");
+  assert.equal(getDocument("kit", "1.0.2", "rfc-governance")?.id, "kit-rfc-governance-r2");
+  assert.match(getDocument("kit", "1.0.2", "documentation-governance")!.translations.en.source, /revisions\/1\.0\.2/);
+});
+
 test("all catalog sources exist and stay inside content", () => {
   for (const product of products) for (const revision of Object.values(product.revisions)) {
     for (const translation of Object.values(revision.translations)) {
