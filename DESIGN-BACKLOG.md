@@ -1,6 +1,10 @@
 # Design backlog
 
-The local public search, stacked product/version context, article feedback, reachable empty/error states and final responsive audit were delivered on 2026-07-15.
+The local public search, centered header search, stacked product/version context, real Shared Documentation links, localized Activity index, centered product badges, useful navigation icons, Quick Start return path, guided Kit content, article feedback, reachable empty/error states and responsive audit were delivered on 2026-07-15.
+
+## TODO: Release the compatible Docs feature
+
+Run the release analysis only after maintainer approval. No tag, package publication or deployment is part of the guided documentation work.
 
 ## TODO: Approve evolved visual captures
 

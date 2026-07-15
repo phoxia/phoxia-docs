@@ -39,3 +39,13 @@ Reachable states include archived product versions with a path-preserving stable
 ## Evidence
 
 `npm run verify` passed on 2026-07-15 with 32 unit tests, zero Svelte diagnostics, a successful static build, validation of 484 generated public artifacts and 118 passing Playwright scenarios with 5 intentional viewport skips. Temporary production captures and hashes are recorded in `design/VISUAL-CONTRACT.md`; existing baselines remain unchanged pending maintainer approval.
+
+## Guided navigation amendment
+
+The global header makes documentation search the primary centered desktop action and preserves a compact accessible mobile trigger. Shared Documentation links to real Getting Started, RFC, Contributing and Support routes. Recent Activity shows four entries and links to a localized complete index.
+
+Latest Kit Skills, Workflow and Governance guidance now explains applicability, expected output and authority before linking to stable Reference sections. Archived Kit manifests keep their original article revisions. Safe article links remain limited to HTTPS, root-relative Docs paths and same-page fragments.
+
+Quick Start exposes a same-origin return path with a versioned Kit-home fallback. Product availability badges and shared cards retain centered, responsive geometry. Lucide icons identify navigation actions while Lux remains reserved for expressive product artwork.
+
+The amended implementation was verified on 2026-07-15 with 35 passing unit tests, zero Svelte diagnostics, a successful static build, validation of 506 generated public artifacts and 151 passing Playwright scenarios with 5 intentional viewport skips. Guided review captures cover 1440 × 900, 768 × 1024, 390 × 844 and 320 × 720 without changing approved baselines.

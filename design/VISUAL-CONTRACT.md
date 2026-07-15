@@ -27,6 +27,12 @@ The downloaded files are inert design evidence and are not shipped as executable
 - Language choices contain only `English` and `Português`; locale switches preserve product, version and article.
 - Product homes group released documents by the existing catalog domains. The beginner path remains derived from the released `start` group.
 - Quick Start defaults to a read-only Recommended presentation. Customize edits the same supported CLI options and command; impact categories never infer repository files.
+- The desktop global header centers a 420 px documentation search action independently of the brand and utility controls. Below 760 px it becomes a compact 44 px icon trigger.
+- Shared Documentation uses four equal-width cards with real Getting Started, Public RFCs, Contributing and Support destinations. Lucide icons describe these actions; Lux remains expressive artwork.
+- The ecosystem home renders only the four newest release activities. `Show all` opens the complete localized Activity index, whose entries preserve locale and stable product versions.
+- Product availability badges center their labels in a fixed-height status area across responsive card sizes.
+- Quick Start exposes a visible return action. A same-origin Docs link remembers its source for one visit; direct access falls back to the selected version's Kit home.
+- Latest Kit Skills and Project lifecycle guides begin with choice tables. Governance guides begin with applicability, output, authority and completion criteria. Their links resolve to exact Skills, Workflow and Visual Fidelity Reference sections; archived manifests retain their original revisions.
 
 ## Public RFC and search boundary
 
@@ -68,6 +74,8 @@ The only intentional page animation is the Lux float on the ecosystem home. `pre
 
 Captures use the production static build through local Vite preview. Future visual-regression baselines require explicit approval before replacing these files.
 
+Responsive review covers 1440 × 900, 768 × 1024, 390 × 844 and the supported minimum 320 × 720 viewports. At each size, search, Shared Documentation, Activity, status badges, Quick Start return navigation and guided article tables must remain readable and reachable without page-level horizontal overflow.
+
 ## Pending 2026-07-15 review captures
 
 These files remain outside the repository in `/tmp/phoxia-docs-visual-review-2026-07-15/`. They were captured from the production static build at source commit `83cf1fc54133627f80336c5398b29d7365d8ae5c` plus the uncommitted responsive closure. They are review evidence, not baselines.
@@ -83,3 +91,38 @@ These files remain outside the repository in `/tmp/phoxia-docs-visual-review-202
 | `mobile-drawer.png` | 390 × 844 | `935c1178af53b1c7899020b2f6f44c644834210aedc8ef91fabd570a04499e86` |
 | `archived-version.png` | 1440 × 900 | `4787bd0a58da537b800b7746f978b230e8495291a503f477a3a742013ae5b8ce` |
 | `localized-404.png` | 390 × 844 | `2ad3defc2c70928ce9590403507c65ab807236a1e7701ad4288e1f8ca4307b46` |
+
+## Pending guided-navigation review captures
+
+The following production captures remain outside the repository in `/tmp/phoxia-docs-guided-review-2026-07-15/`. All were inspected after the narrow-table correction. They are review evidence, not approved baselines.
+
+| Capture | Viewport | SHA-256 |
+| --- | --- | --- |
+| `global-home-1440x900.png` | 1440 × 900 | `90f75544ae9af129c016964a9a3d9dae218672d9196abb48621fbf99ac855e5e` |
+| `global-home-768x1024.png` | 768 × 1024 | `729d69edca8abfffb49b22928e02ccf3d4c0bf17a29f5b15a98c556e266151de` |
+| `global-home-390x844.png` | 390 × 844 | `8b033762b33e892d63853c02bad95830c13ea4e0b38f20c489ae87aaa1853968` |
+| `global-home-320x720.png` | 320 × 720 | `a5bb213f93b40b774965ad72e09a8d30cb05727ad88daae779441d33e7320de4` |
+| `activity-index-1440x900.png` | 1440 × 900 | `e454a849f9badc8dc4c0e8fc35f63e8ee4bd9c1cc4e509e09016d62ca6dfd15e` |
+| `activity-index-768x1024.png` | 768 × 1024 | `b852f39d7ef504761ca4172360cd56cb2755f108302440aeb99d44b381f37f92` |
+| `activity-index-390x844.png` | 390 × 844 | `6d2fba1f497876f19fb597abbf656641205a7c102335db62784a092ec5b54e89` |
+| `activity-index-320x720.png` | 320 × 720 | `26add629ff44a0e6de8192d3e3542f0d09daab54bcaccf37b1e07735e47be36b` |
+| `getting-started-1440x900.png` | 1440 × 900 | `f3bb32891b3133c8c2f39890a83a82c6d450435b5aca2832d987773e706b5104` |
+| `getting-started-768x1024.png` | 768 × 1024 | `107f2b3944575c90792d5968b154a2467f9401c11533a9176ac22e09f58df2ed` |
+| `getting-started-390x844.png` | 390 × 844 | `230ace7f4d3be4d1bb4b416bb5937632e305f83c419bca6dff977be5b4278ecb` |
+| `getting-started-320x720.png` | 320 × 720 | `53024b4793043edcc7d2e345e08fb3198140e262123af5414ba0764791c777f3` |
+| `skills-guide-1440x900.png` | 1440 × 900 | `bea4f4eb8a66f28346a355fab351f447e5d13166aa068035c521b40580b01bb0` |
+| `skills-guide-768x1024.png` | 768 × 1024 | `33f63d2e1098143a042a9adb960619d1af7d779f5248be95e4d779ea68032982` |
+| `skills-guide-390x844.png` | 390 × 844 | `81503ea3fe6c68668fdbaff4613e36ab815c58d26401474394e49cbb9c4f8d4f` |
+| `skills-guide-320x720.png` | 320 × 720 | `19a846cbe124669a029d6887cf08fbaa2e482cdf311d76d82537bb25fc0b2541` |
+| `governance-guide-1440x900.png` | 1440 × 900 | `eef4b8bde9d229bb34ccbf4f6f02217608224195cf0e77e5a2065d77a1b3c55d` |
+| `governance-guide-768x1024.png` | 768 × 1024 | `e7b476a81d7aba1c875fdbb5b526d42467d8becd9aeaa8a1126fc155ced6a37d` |
+| `governance-guide-390x844.png` | 390 × 844 | `9351ffb2cab183fcec23c2291ec9e6f0464eddbe7304a1544c4071dfd84e49ce` |
+| `governance-guide-320x720.png` | 320 × 720 | `657ad25b26faed0387587d4e300c190c9a0d2c1a79a56389a3e8c7fbc26f1ba2` |
+| `quick-start-referrer-1440x900.png` | 1440 × 900 | `474a81adb3f472af46faa0d049dc305722bbd0afef98fd2494c109475989a14d` |
+| `quick-start-referrer-768x1024.png` | 768 × 1024 | `8854a2799c61a3647170466f7d792c1b9500c803afb9d6e063a350bce2d7c125` |
+| `quick-start-referrer-390x844.png` | 390 × 844 | `e772d0e8a9bfa76b74742455a63b6d2a2e25b6195ed19422956f9bd41a8db860` |
+| `quick-start-referrer-320x720.png` | 320 × 720 | `11abe42b360fcaf1bddc4568506ec1d9ef57bb0a4e16f6674806b1181c382160` |
+| `quick-start-direct-1440x900.png` | 1440 × 900 | `966718e06c9a191797995b052d92793bab382c910b3242800d32f592c7a73d66` |
+| `quick-start-direct-768x1024.png` | 768 × 1024 | `13b2f50ad501bbc2d353971bd673bc3c00362e00cc3f29a9435fd36bb00abdfc` |
+| `quick-start-direct-390x844.png` | 390 × 844 | `dad14594fe9a8cc8e84892290072a094ef2a217f25cb2cfdc22687ca43c85506` |
+| `quick-start-direct-320x720.png` | 320 × 720 | `8164bb3dab6505e9e86d3a9c88e23118c4d695379cf6af4aa599807b2bbc8654` |
