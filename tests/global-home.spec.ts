@@ -72,6 +72,28 @@ test("recent activity links to a complete localized activity index", async ({ pa
   await expect(page.getByRole("link", { name: "Mostrar tudo" })).toHaveAttribute("href", "/pt-BR/activity");
 });
 
+test("activity supports local search and release or RFC filtering", async ({ page }) => {
+  await page.goto("/activity");
+  const search = page.getByRole("searchbox", { name: "Search activity" });
+  const type = page.getByRole("combobox", { name: "Type" });
+  await expect(type.locator("option")).toHaveText(["All activity", "Releases", "RFCs"]);
+  await search.fill("Auditlog");
+  await expect(page.locator(".activity-list .activity-item")).toHaveCount(1);
+  await expect(page.locator(".activity-item .type-badge")).toHaveText("release");
+  await search.fill("");
+  await type.selectOption("rfc");
+  await expect(page.locator(".activity-list .activity-item")).toHaveCount(0);
+  await expect(page.getByText("No activity matches these filters.")).toBeVisible();
+});
+
+test("activity type is a right-aligned badge", async ({ page }) => {
+  await page.goto("/activity");
+  const item = page.locator(".activity-item").first();
+  const title = await item.locator("strong").boundingBox();
+  const badge = await item.locator(".type-badge").boundingBox();
+  expect(badge!.x).toBeGreaterThan(title!.x);
+});
+
 test("search opens from keyboard and navigates public results", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('dialog[aria-label="Search documentation"]')).toHaveAttribute("data-ready", "true");
