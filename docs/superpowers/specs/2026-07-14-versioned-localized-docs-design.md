@@ -43,6 +43,22 @@ The version selector changes the URL. It keeps the current article when that art
 
 The language selector preserves product, version and article. English remains on the unprefixed route and Brazilian Portuguese uses `/pt-BR`.
 
+## Changelog integration
+
+Links from Phoxia Changelog to Phoxia Docs preserve both the release version and the Changelog locale. English release routes use the canonical `docsUrl` unchanged. Brazilian Portuguese release routes add `/pt-BR` before the canonical Docs path:
+
+```text
+https://changelog.phoxia.org/kit/releases/1.0.2
+  -> https://docs.phoxia.org/kit/1.0.2
+
+https://changelog.phoxia.org/pt-BR/kit/releases/1.0.2
+  -> https://docs.phoxia.org/pt-BR/kit/1.0.2
+```
+
+Release JSON keeps one canonical English `docsUrl`. A shared Changelog URL helper derives the localized URL at render time for both release cards and release details. It localizes only URLs owned by `docs.phoxia.org`; third-party documentation URLs remain unchanged.
+
+The Auditlog 0.1.0 release record changes its primary `docsUrl` from docs.rs to `https://docs.phoxia.org/auditlog/0.1.0` when the new page is available. The docs.rs API reference remains linked from the Auditlog documentation.
+
 ## Content model
 
 A single typed catalog owns products, stable versions, version manifests, navigation groups and document revisions. A document revision contains an explicit translation object:
@@ -121,6 +137,7 @@ Browser coverage validates:
 
 - unversioned redirects to the latest stable release
 - product, version, locale and article preservation
+- Changelog-to-Docs links preserving release version and locale
 - the exact compact language options
 - grouped navigation and mobile drawers
 - code beginning on its first line
